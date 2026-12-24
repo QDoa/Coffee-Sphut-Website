@@ -147,7 +147,7 @@ export function StoreList({
               aria-pressed={isSelected}
               aria-label={`Show ${cafe.name} on the map`}
               onClick={() => onSelectCafe(cafe.id)}
-              className="flex min-w-0 flex-1 items-center gap-4 rounded-lg p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4"
+              className="flex min-w-0 flex-1 items-center gap-4 rounded-lg p-3 text-left transition-[background-color,transform] duration-150 active:bg-primary/10 motion-safe:active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4"
             >
               <span className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
                 {cafe.image_url ? (

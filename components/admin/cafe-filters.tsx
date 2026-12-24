@@ -27,6 +27,7 @@ export function CafeFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const [isSearching, startSearchTransition] = useTransition();
 
   const currentQ = searchParams.get("q") || "";
   const currentChain = searchParams.get("chain") || "all";
@@ -39,7 +40,10 @@ export function CafeFilters({
     setSearchValue(currentQ);
   }, [currentQ]);
 
-  function updateQuery(updates: Record<string, string | null>) {
+  function updateQuery(
+    updates: Record<string, string | null>,
+    start: React.TransitionStartFunction = startTransition
+  ): void {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, val] of Object.entries(updates)) {
       if (val === null || val === "" || val === "all") {
@@ -48,14 +52,14 @@ export function CafeFilters({
         params.set(key, val);
       }
     }
-    startTransition(() => {
+    start(() => {
       router.push(`${pathname}?${params.toString()}`);
     });
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    updateQuery({ q: searchValue.trim() || null });
+    updateQuery({ q: searchValue.trim() || null }, startSearchTransition);
   }
 
   function handleClearAll() {
@@ -95,7 +99,7 @@ export function CafeFilters({
                 setSearchValue("");
                 updateQuery({ q: null });
               }}
-              className="absolute right-9 top-2.5 text-muted-foreground hover:text-foreground"
+              className="absolute right-11 top-2.5 text-muted-foreground transition-transform hover:text-foreground motion-safe:active:scale-90"
             >
               <X className="h-4 w-4" />
             </button>
@@ -104,9 +108,10 @@ export function CafeFilters({
             type="submit"
             size="sm"
             variant="ghost"
-            className="absolute right-1 top-1 h-7 text-xs px-2"
+            loading={isSearching}
+            className="absolute right-1 top-1 h-7 min-w-9 text-xs px-2"
           >
-            Go
+            {isSearching ? <span className="sr-only">Searching…</span> : "Go"}
           </Button>
         </form>
 
@@ -180,7 +185,7 @@ export function CafeFilters({
           <span>
             Showing <strong className="text-foreground">{totalResults}</strong> of{" "}
             <strong className="text-foreground">{totalCafes}</strong> cafes
-            {isPending && <span className="ml-1 text-xs animate-pulse">updating...</span>}
+            {(isPending || isSearching) && <span className="ml-1 text-xs animate-pulse">updating...</span>}
           </span>
 
           {hasActiveFilters && (
@@ -199,7 +204,7 @@ export function CafeFilters({
               <button
                 type="button"
                 onClick={() => updateQuery({ q: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -215,7 +220,7 @@ export function CafeFilters({
               <button
                 type="button"
                 onClick={() => updateQuery({ chain: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -231,7 +236,7 @@ export function CafeFilters({
               <button
                 type="button"
                 onClick={() => updateQuery({ status: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -247,7 +252,7 @@ export function CafeFilters({
               <button
                 type="button"
                 onClick={() => updateQuery({ details: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>

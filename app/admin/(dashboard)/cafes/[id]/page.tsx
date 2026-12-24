@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { CafeForm } from "@/components/admin/cafe-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { LinkedFormSubmitButton } from "@/components/linked-form-submit-button";
 import { CafeImageManager } from "@/components/admin/cafe-image-manager";
 import { saveCafeAction, saveMenuItemAction, deleteMenuItemAction } from "../actions";
 import { Button } from "@/components/ui/button";
@@ -374,9 +375,9 @@ export default async function CafeEditPage({ params }: CafeEditPageProps) {
                         <Input form="cafe-menu-item-form" id="menu_price" name="price" type="number" required placeholder="475" className="h-8 text-xs" />
                       </div>
                       <div>
-                        <Button form="cafe-menu-item-form" type="submit" size="sm" className="w-full h-8 text-xs">
+                        <LinkedFormSubmitButton formId="cafe-menu-item-form" size="sm" pendingLabel="Adding…" className="w-full h-8 text-xs">
                           <Plus className="h-3.5 w-3.5 mr-1" /> Add Item
-                        </Button>
+                        </LinkedFormSubmitButton>
                       </div>
                     </div>
                   </div>

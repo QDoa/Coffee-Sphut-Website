@@ -94,7 +94,7 @@ export default function ResetPasswordPage() {
         )}
         <Button
           type="submit"
-          className="h-12 w-full motion-safe:active:scale-[0.98]"
+          className="h-12 w-full"
           disabled={isLoading}
           aria-busy={isLoading}
         >

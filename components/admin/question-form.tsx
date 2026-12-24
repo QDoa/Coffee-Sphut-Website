@@ -176,7 +176,7 @@ export function QuestionForm({ question, action }: QuestionFormProps) {
         <Button asChild variant="outline">
           <Link href="/admin/questions">Cancel</Link>
         </Button>
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" loading={submitting}>
           {submitting ? "Saving..." : "Save Question"}
         </Button>
       </div>

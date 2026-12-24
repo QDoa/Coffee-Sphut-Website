@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { saveChainAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -88,7 +89,7 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
               <Button asChild variant="outline">
                 <Link href="/admin/chains">Cancel</Link>
               </Button>
-              <Button type="submit">Save Chain</Button>
+              <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Chain</FormSubmitButton>
             </div>
           </form>
         </CardContent>

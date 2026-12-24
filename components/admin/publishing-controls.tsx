@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CheckCircle2, Clock, EyeOff, Loader2 } from "lucide-react";
+import { CheckCircle2, Clock, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+type PublishAction = "publish" | "unpublish" | "schedule";
 
 interface PublishingControlsProps {
   currentPublishedAt: string | null;
@@ -22,7 +24,8 @@ export function PublishingControls({
   onUnpublish,
 }: PublishingControlsProps) {
   const [scheduleInput, setScheduleInput] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PublishAction | null>(null);
+  const loading = pendingAction !== null;
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -39,12 +42,12 @@ export function PublishingControls({
 
   const isDraft = currentPublishedAt === null;
 
-  async function handleAction(fn: () => Promise<void>) {
+  async function handleAction(action: PublishAction, fn: () => Promise<void>): Promise<void> {
     try {
-      setLoading(true);
+      setPendingAction(action);
       await fn();
     } finally {
-      setLoading(false);
+      setPendingAction(null);
     }
   }
 
@@ -91,11 +94,11 @@ export function PublishingControls({
               type="button"
               size="sm"
               disabled={loading}
-              onClick={() => handleAction(onPublishNow)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              loading={pendingAction === "publish"}
+              onClick={() => handleAction("publish", onPublishNow)}
+              className="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Publish Now
+              {pendingAction === "publish" ? "Publishing…" : "Publish Now"}
             </Button>
           )}
 
@@ -105,11 +108,11 @@ export function PublishingControls({
               variant="outline"
               size="sm"
               disabled={loading}
-              onClick={() => handleAction(onUnpublish)}
+              loading={pendingAction === "unpublish"}
+              onClick={() => handleAction("unpublish", onUnpublish)}
               className="text-amber-700 hover:text-amber-800 dark:text-amber-400"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : null}
-              Unpublish to Draft
+              {pendingAction === "unpublish" ? "Unpublishing…" : "Unpublish to Draft"}
             </Button>
           )}
         </div>
@@ -131,15 +134,16 @@ export function PublishingControls({
               variant="secondary"
               size="sm"
               disabled={!scheduleInput || loading}
+              loading={pendingAction === "schedule"}
               onClick={() => {
                 if (scheduleInput) {
                   const iso = new Date(scheduleInput).toISOString();
-                  handleAction(() => onSchedule(iso));
+                  handleAction("schedule", () => onSchedule(iso));
                 }
               }}
               className="h-8 text-xs shrink-0"
             >
-              Schedule
+              {pendingAction === "schedule" ? "Scheduling…" : "Schedule"}
             </Button>
           </div>
         </div>

@@ -85,6 +85,7 @@ export function TeamManager({
   const [inviteRole, setInviteRole] = useState<"admin" | "editor">("editor");
 
   const [loading, setLoading] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Filter candidate users based on search
@@ -153,7 +154,8 @@ export function TeamManager({
 
   const handleRemove = async (userId: string, email: string) => {
     if (!confirm(`Are you sure you want to revoke access for ${email}?`)) return;
-    const res = await removeStaffMemberAction(userId);
+    setRemovingId(userId);
+    const res = await removeStaffMemberAction(userId).finally(() => setRemovingId(null));
     if (res?.error) {
       alert(res.error);
     } else {
@@ -237,7 +239,7 @@ export function TeamManager({
                       <button
                         type="button"
                         onClick={() => setSearchCandidateQuery("")}
-                        className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
+                        className="absolute right-2.5 top-2.5 text-muted-foreground transition-transform hover:text-foreground motion-safe:active:scale-90"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -504,6 +506,8 @@ export function TeamManager({
                         variant="ghost"
                         size="icon"
                         onClick={() => handleRemove(member.user_id, member.email)}
+                        loading={removingId === member.user_id}
+                        aria-label={`Revoke access for ${member.email}`}
                         className="text-muted-foreground hover:text-destructive"
                         title="Revoke access"
                       >

@@ -296,6 +296,7 @@ export function UserTeamRoleButton({
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<"admin" | "editor">(currentRole || "editor");
   const [loading, setLoading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isTeamMember = Boolean(currentRole);
@@ -318,9 +319,11 @@ export function UserTeamRoleButton({
   const handleRemove = async () => {
     if (!confirm(`Are you sure you want to remove team access for ${userEmail}?`)) return;
     setLoading(true);
+    setRemoving(true);
     setError(null);
     const res = await removeStaffMemberAction(userId);
     setLoading(false);
+    setRemoving(false);
     if (res?.error) {
       setError(res.error);
     } else {
@@ -395,6 +398,7 @@ export function UserTeamRoleButton({
                 size="sm"
                 onClick={handleRemove}
                 disabled={loading}
+                loading={removing}
               >
                 Revoke Access
               </Button>
@@ -411,7 +415,7 @@ export function UserTeamRoleButton({
                 Cancel
               </Button>
               <Button type="submit" disabled={loading}>
-                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+                {loading && !removing ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
                 {isTeamMember ? "Save Role" : "Add to Team"}
               </Button>
             </div>
