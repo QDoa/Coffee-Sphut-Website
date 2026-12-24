@@ -161,7 +161,7 @@ export function StoreFinder({ cafes: initialCafes }: StoreFinderProps) {
           onClick={() => setMobileView("list")}
           aria-pressed={mobileView === "list"}
           className={cn(
-            "flex-1 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[color,background-color,transform] duration-150 motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
+            "flex-1 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[color,background-color,scale] duration-150 motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
             mobileView === "list"
               ? "bg-background text-foreground shadow-xs font-semibold"
               : "text-muted-foreground hover:text-foreground",
@@ -175,7 +175,7 @@ export function StoreFinder({ cafes: initialCafes }: StoreFinderProps) {
           onClick={() => setMobileView("map")}
           aria-pressed={mobileView === "map"}
           className={cn(
-            "flex-1 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[color,background-color,transform] duration-150 motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
+            "flex-1 flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[color,background-color,scale] duration-150 motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-ring",
             mobileView === "map"
               ? "bg-background text-foreground shadow-xs font-semibold"
               : "text-muted-foreground hover:text-foreground",

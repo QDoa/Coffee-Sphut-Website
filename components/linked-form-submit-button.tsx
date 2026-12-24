@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 
-/** Clears the pending state if the action never resets the form (e.g. it throws). */
+/**
+ * Clears the pending state if the action never resets the form. A throwing
+ * action normally hands off to the route error boundary, but if it doesn't,
+ * the button stays locked for up to this long.
+ */
 const PENDING_TIMEOUT_MS = 30_000;
 
 interface LinkedFormSubmitButtonProps
@@ -47,6 +51,7 @@ export function LinkedFormSubmitButton({
     form.addEventListener("reset", handleReset);
     return () => {
       clearTimeout(timeout);
+      setPending(false);
       form.removeEventListener("submit", handleSubmit);
       form.removeEventListener("reset", handleReset);
     };

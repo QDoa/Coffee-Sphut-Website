@@ -305,14 +305,18 @@ export function UserTeamRoleButton({
     e.preventDefault();
     setLoading(true);
     setError(null);
-
-    const res = await addExistingUserToTeamAction(userId, role);
-    setLoading(false);
-    if (res?.error) {
-      setError(res.error);
-    } else {
-      setOpen(false);
-      router.refresh();
+    try {
+      const res = await addExistingUserToTeamAction(userId, role);
+      if (res?.error) {
+        setError(res.error);
+      } else {
+        setOpen(false);
+        router.refresh();
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -321,14 +325,19 @@ export function UserTeamRoleButton({
     setLoading(true);
     setRemoving(true);
     setError(null);
-    const res = await removeStaffMemberAction(userId);
-    setLoading(false);
-    setRemoving(false);
-    if (res?.error) {
-      setError(res.error);
-    } else {
-      setOpen(false);
-      router.refresh();
+    try {
+      const res = await removeStaffMemberAction(userId);
+      if (res?.error) {
+        setError(res.error);
+      } else {
+        setOpen(false);
+        router.refresh();
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+      setRemoving(false);
     }
   };
 
@@ -414,8 +423,7 @@ export function UserTeamRoleButton({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading && !removing ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              <Button type="submit" disabled={loading} loading={loading && !removing}>
                 {isTeamMember ? "Save Role" : "Add to Team"}
               </Button>
             </div>
