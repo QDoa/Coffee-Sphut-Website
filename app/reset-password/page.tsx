@@ -9,7 +9,6 @@ import { PublicPage } from "@/components/public-page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
@@ -94,11 +93,9 @@ export default function ResetPasswordPage() {
         )}
         <Button
           type="submit"
-          className="h-12 w-full motion-safe:active:scale-[0.98]"
-          disabled={isLoading}
-          aria-busy={isLoading}
+          className="h-12 w-full"
+          loading={isLoading}
         >
-          {isLoading && <Spinner aria-hidden="true" />}
           {isLoading ? "Saving password…" : "Save new password"}
         </Button>
       </form>

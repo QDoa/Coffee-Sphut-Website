@@ -296,6 +296,7 @@ export function UserTeamRoleButton({
   const [open, setOpen] = useState(false);
   const [role, setRole] = useState<"admin" | "editor">(currentRole || "editor");
   const [loading, setLoading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const isTeamMember = Boolean(currentRole);
@@ -304,28 +305,39 @@ export function UserTeamRoleButton({
     e.preventDefault();
     setLoading(true);
     setError(null);
-
-    const res = await addExistingUserToTeamAction(userId, role);
-    setLoading(false);
-    if (res?.error) {
-      setError(res.error);
-    } else {
-      setOpen(false);
-      router.refresh();
+    try {
+      const res = await addExistingUserToTeamAction(userId, role);
+      if (res?.error) {
+        setError(res.error);
+      } else {
+        setOpen(false);
+        router.refresh();
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleRemove = async () => {
     if (!confirm(`Are you sure you want to remove team access for ${userEmail}?`)) return;
     setLoading(true);
+    setRemoving(true);
     setError(null);
-    const res = await removeStaffMemberAction(userId);
-    setLoading(false);
-    if (res?.error) {
-      setError(res.error);
-    } else {
-      setOpen(false);
-      router.refresh();
+    try {
+      const res = await removeStaffMemberAction(userId);
+      if (res?.error) {
+        setError(res.error);
+      } else {
+        setOpen(false);
+        router.refresh();
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+      setRemoving(false);
     }
   };
 
@@ -395,6 +407,7 @@ export function UserTeamRoleButton({
                 size="sm"
                 onClick={handleRemove}
                 disabled={loading}
+                loading={removing}
               >
                 Revoke Access
               </Button>
@@ -410,8 +423,7 @@ export function UserTeamRoleButton({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={loading}>
-                {loading ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              <Button type="submit" disabled={loading} loading={loading && !removing}>
                 {isTeamMember ? "Save Role" : "Add to Team"}
               </Button>
             </div>

@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { SingleImageUploader } from "@/components/admin/single-image-uploader";
 import { saveAuthorAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -128,7 +129,7 @@ export default async function AuthorEditPage({ params }: AuthorEditPageProps) {
                   <Button asChild variant="outline">
                     <Link href="/admin/authors">Cancel</Link>
                   </Button>
-                  <Button type="submit">Save Author</Button>
+                  <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Author</FormSubmitButton>
                 </div>
               </CardContent>
             </Card>

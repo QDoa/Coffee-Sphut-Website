@@ -107,6 +107,7 @@ Use **`pnpm`**. The repo has both `npm` and `pnpm` lock files; `pnpm-lock.yaml` 
 - Use the shared warm theme tokens, quiet rounded cards, and readable table spacing. Keep data tables horizontally scrollable inside the content area; do not clip columns or let them widen the whole page.
 - Keep desktop and mobile navigation equivalent, with active links and breadcrumbs. Preserve role-based visibility and all server-side `requireStaff` / `requireAdmin` checks; navigation visibility is not authorization.
 - Admin sign-in and recovery use the branded auth layout, visible labels, inline feedback, and 48px controls. Preserve Google sign-in, redirect targets, and existing server actions.
+- Every button that waits on a request shows a spinner: use `FormSubmitButton` inside a form, `LinkedFormSubmitButton` for a submit button linked by the `form` attribute, and `Button loading={…}` for click handlers. Track pending state per action/row so unrelated buttons don't spin. `Button` already provides press feedback (pressed colour + reduced-motion-safe scale); give raw `<button>` elements an equivalent `active:` state.
 - Use restrained hover, selected, and pending states in admin screens. Avoid entrance animations that delay access to forms or data.
 
 ### Motion & Accessibility

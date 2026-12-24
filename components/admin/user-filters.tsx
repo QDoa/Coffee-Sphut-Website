@@ -17,6 +17,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  const [isSearching, startSearchTransition] = useTransition();
 
   const currentQ = searchParams.get("q") || "";
   const currentOnboarding = searchParams.get("onboarding") || "all";
@@ -29,7 +30,10 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
     setSearchValue(currentQ);
   }, [currentQ]);
 
-  function updateQuery(updates: Record<string, string | null>) {
+  function updateQuery(
+    updates: Record<string, string | null>,
+    start: React.TransitionStartFunction = startTransition
+  ): void {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, val] of Object.entries(updates)) {
       if (val === null || val === "" || val === "all" || (key === "sort" && val === "newest")) {
@@ -38,14 +42,14 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
         params.set(key, val);
       }
     }
-    startTransition(() => {
+    start(() => {
       router.push(`${pathname}?${params.toString()}`);
     });
   }
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
-    updateQuery({ q: searchValue.trim() || null });
+    updateQuery({ q: searchValue.trim() || null }, startSearchTransition);
   }
 
   function handleClearAll() {
@@ -80,7 +84,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
                 setSearchValue("");
                 updateQuery({ q: null });
               }}
-              className="absolute right-9 top-2.5 text-muted-foreground hover:text-foreground"
+              className="absolute right-11 top-2.5 text-muted-foreground transition-transform hover:text-foreground motion-safe:active:scale-90"
             >
               <X className="h-4 w-4" />
             </button>
@@ -89,9 +93,10 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
             type="submit"
             size="sm"
             variant="ghost"
-            className="absolute right-1 top-1 h-7 text-xs px-2"
+            loading={isSearching}
+            className="absolute right-1 top-1 h-7 min-w-9 text-xs px-2"
           >
-            Go
+            {isSearching ? <span className="sr-only">Searching…</span> : "Go"}
           </Button>
         </form>
 
@@ -163,7 +168,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
           <span>
             Showing <strong className="text-foreground">{totalResults}</strong> of{" "}
             <strong className="text-foreground">{totalUsers}</strong> users
-            {isPending && <span className="ml-1 text-xs animate-pulse">updating...</span>}
+            {(isPending || isSearching) && <span className="ml-1 text-xs animate-pulse">updating...</span>}
           </span>
 
           {hasActiveFilters && (
@@ -179,7 +184,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
               <button
                 type="button"
                 onClick={() => updateQuery({ q: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -199,7 +204,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
               <button
                 type="button"
                 onClick={() => updateQuery({ onboarding: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -212,7 +217,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
               <button
                 type="button"
                 onClick={() => updateQuery({ type: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -225,7 +230,7 @@ export function UserFilters({ totalResults, totalUsers }: UserFiltersProps) {
               <button
                 type="button"
                 onClick={() => updateQuery({ sort: null })}
-                className="hover:text-foreground ml-0.5"
+                className="ml-0.5 rounded-full transition-transform hover:text-foreground motion-safe:active:scale-90"
               >
                 <X className="h-3 w-3" />
               </button>

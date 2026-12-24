@@ -112,7 +112,8 @@ export function WaitlistTable({ entries }: { entries: WaitlistEntry[] }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDelete(entry.id, entry.email)}
-                      disabled={deletingId === entry.id}
+                      loading={deletingId === entry.id}
+                      aria-label={`Remove ${entry.email}`}
                       className="text-muted-foreground hover:text-destructive"
                       title={`Remove ${entry.email}`}
                     >

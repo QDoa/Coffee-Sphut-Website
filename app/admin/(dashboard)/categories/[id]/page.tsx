@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { saveCategoryAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -85,7 +86,7 @@ export default async function CategoryEditPage({ params }: CategoryEditPageProps
                   <Button asChild variant="outline">
                     <Link href="/admin/categories">Cancel</Link>
                   </Button>
-                  <Button type="submit">Save Category</Button>
+                  <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Category</FormSubmitButton>
                 </div>
               </CardContent>
             </Card>
