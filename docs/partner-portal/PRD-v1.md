@@ -3,12 +3,13 @@
 Version: 0.4
 Status: Draft for review (co-founder sign-off pending on decisions 6 and 10)
 Date: 2026-11-14
+Updated: 2026-12-30
 Supersedes: v0.3 (`Coffee_Sphut_Partner_Portal_PRD.md` at tag `partner-portal-v0-reference`)
 Audience: Product, design, engineering, the Nigeria team, and coding agents
 
 ## 1. Purpose
 
-v0.3 described the full partner portal: subscriptions, inventory, recipes, sales reports and downgrade rules. The branch built from it (`codex/partner-portal`, ~18.7k lines, 13 `partner_*` tables) is now frozen as a reference and will not be merged.
+v0.3 described the full partner portal: subscriptions, inventory, recipes, sales reports and downgrade rules. The branch built from it (`codex/partner-portal`, ~18.7k lines, 19 `partner_*` tables by the end) is now frozen as a reference and will not be merged.
 
 This version cuts the portal down to what v1 needs and settles the policy questions v0.3 left open. It is the brief for Phase 1 (design), Phase 2 (schema) and Phase 3 (rebuild from `main`).
 
@@ -60,7 +61,7 @@ Workflow: draft (autosaved) → submitted / pending → approved or rejected wit
 Acceptance: every field above can be edited and submitted from a phone; nothing goes live before approval; rejection reasons are shown; conflicts are caught (tested); photo upload shows progress and retries on slow 3G.
 
 **V1-04 Admin claim and review queue with decision emails**
-Tabs for claims, café edits, and new cafés / removals (see open item O-3). Oldest first, ages colour-coded (under 12 h, 12–24 h, over 24 h), count badge in the admin sidebar, median decision time at the top. Edits show a before/after view. Rejections need a reason. Emails for claim approved (with invitation), claim rejected, edit approved and edit rejected; the decision also appears as a notice on the partner overview.
+Tabs for claims and café edits (new cafés and removals are handled by contacting the team in v1, see O-3). Oldest first, ages colour-coded (under 12 h, 12–24 h, over 24 h), count badge in the admin sidebar, median decision time at the top. Edits show a before/after view. Rejections need a reason. Emails for claim approved (with invitation), claim rejected, edit approved and edit rejected; the decision also appears as a notice on the partner overview.
 Acceptance: each type approved and rejected end to end on staging with emails received; two reviewers acting on the same item at once → only one succeeds.
 
 **V1-05 Reward report and CSV export**
@@ -74,7 +75,7 @@ How many app users saved the café (counts only), the onboarding checklist, and 
 Owners invite managers by email and assign them to cafés, resend or revoke invitations, and remove members. Removed members lose access on their next request.
 
 **V1-08 Counter QR card download**
-A printable card per café carrying the café's existing stamp code (`Cafe.reward_code`), in the format from the Phase 1 design task. Cafés without a stamp code see how to get one set up by the team (self-serve setup is out of v1).
+A printable, customer-facing card per café (A6 card and table tent, from the Phase 1 design). Its QR opens `https://coffeesphut.com/get?cafe=<id>`: the app on that café if installed, otherwise the right app store, recording the café as the install source; a readable fallback address is printed under the QR. The card **never** carries the stamp code (`Cafe.reward_code`): that code is a staff secret typed on `/vendor_reward` after staff scan a customer's app QR, and anyone holding it could stamp themselves. Stamping sequence: customer scans the card and gets the app → shows their personal QR at the counter → staff scan it with their phone and enter the café code. The counter-card page shows owners and managers the café code (hidden until revealed) with these staff steps. Cafés without a stamp code see how to get one set up by the team (self-serve setup is out of v1). The `/get` route doesn't exist yet and must be tested (installed app, no app, iOS, Android, desktop) before the first print run.
 
 **V1-09 Portal and feature flags (platform)**
 `PARTNER_PORTAL_ENABLED` turns the whole portal on or off (off in production until the pilot; `/partner/*` shows "Coming soon"). Per-partner features (`partners.features`) are checked in navigation, page loaders, server actions and database access rules. Reviewers toggle them in admin, with each change logged.
@@ -101,7 +102,7 @@ Each decision lists the recommended default from the Phase 0 policy task. "Adopt
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Reporting timezone | Viewer's device time; UTC; Africa/Lagos | **Africa/Lagos** (WAT, UTC+1, no daylight saving). All date filters and "this week" use it; weeks start Monday | Every partner café is in Nigeria; one fixed zone keeps the screen, CSV and admin checks identical | Adopted | — |
 | 2 | Café edit approval | Some fields self-publish; all need approval | **All edits need approval**, target under 24 hours | Listings are the product's trust; matches the v0.3 rule | Adopted | — |
-| 3 | New cafés and removals | Self-serve; approval | **Both need approval.** A new café doesn't count toward any limit until approved; a removal archives the café and keeps its history | Same trust reasoning; protects reward history | Adopted (see O-3) | — |
+| 3 | New cafés and removals | Self-serve; approval | **Both need approval.** A new café doesn't count toward any limit until approved; a removal archives the café and keeps its history | Same trust reasoning; protects reward history | Adopted; in v1 partners message the team instead of using the portal (O-3) | — |
 | 4 | Claim verification | Manual only; email/phone match; document upload | **Email on file matches → verification link to that address; phone on file matches → team confirms by calling that number; no match → team calls the café.** One pending claim per café. Every claim still needs reviewer approval | Uses contact details we already hold; no documents to handle | Adopted | — |
 | 5 | Partner = chain | Partner per café; partner per chain | **One partner per `Chains` row.** Single cafés get their own chain. Because owners see every café in the chain, the reviewer confirms the claimant speaks for the whole chain before approving | Matches the v0.3 rule and the existing data | Adopted | — |
 | 6 | Free café limit | 3 (v0.3); 5 (earlier task) | **5**, recorded but not enforced or shown in v1 | Billing is hidden in v1, so the number only matters when plans return | **Pending co-founder** | — |
@@ -124,9 +125,9 @@ Phase 2 must fix two data problems before the report can be correct:
 1. `redeem_reward` doesn't record which café redeemed. Add `Rewards.redeemed_store` and set it in the function.
 2. `Rewards.redeemed_at` defaults to `now()`, so issued rewards look redeemed by date. Change the default to `NULL` and backfill `NULL` for `status = 'issued'`.
 
-Redemptions recorded before the fix have no café. Show them as "Café unknown (before Nov 2026)" in chain totals only.
+Redemptions recorded before the fix have no café. Show them as "Café unknown (before <month>)" in chain totals only, where the month is when the fix reaches production. The designs say Nov 2026, but the fix hasn't shipped yet, so that label is out of date.
 
-The mobile app (2.0.3 in users' hands, can't be force-updated) depends on `get_closest_cafes`, `add_reward_stamp`, `redeem_reward`, `reward_available` and direct reads of `Cafe`, `Chains`, `Rewards`, `UserChainLoyalty`, `SavedCafe`, `Bookmark`, `Profile` and `OnboardingQuestion`. v1 changes must keep all of these working.
+The mobile app (2.0.3 in users' hands, can't be force-updated) depends on `get_closest_cafes` and direct use of `Cafe`, `CafeImages`, `Chains`, `Rewards`, `UserChainLoyalty`, `SavedCafe`, `Bookmark`, `Profile` and `OnboardingQuestion`. It stamps and redeems by opening the website's pages, which call `add_reward_stamp` and `redeem_reward` and read `Rewards.status`. (`reward_available` was only on the old branch; it isn't in production.) v1 changes must keep all of these working.
 
 ## 7. Quality rules
 
@@ -167,16 +168,17 @@ The mobile app (2.0.3 in users' hands, can't be force-updated) depends on `get_c
 | Counter QR card download | V1-08 |
 | Port inventory and recipes behind the founding-partner flag | 4.2, decision 10 |
 
-Every Phase 3 task maps to a scope item. One scope item has no partner-side task yet: see O-3.
+Every Phase 3 task maps to a scope item.
 
 ## 11. Open items
 
 - **O-1** Decisions 6 and 10 need co-founder agreement.
 - **O-2** Owner interviews (Nigeria team, at least 3) are not yet summarised. Link the summary here and revisit 4.1 and 4.2 if they change priorities.
-- **O-3** Decision 3 and the admin queue's "New cafés / removals" tab have no partner-side Phase 3 task. Either add a small request form to the cafés list in Phase 3, or drop the tab for v1 and handle these by contacting the team.
+- **O-3** ~~Decision 3 and the admin queue's "New cafés / removals" tab have no partner-side Phase 3 task.~~ **Resolved (15 Nov 2026):** dropped for v1. Partners use "Message the team" to add or remove a café; the admin queue has only Claims and Café edits tabs.
 - **O-4** Email provider for decision emails and invitations (Resend recommended; none is installed today). Needs a sending domain and the custom SMTP setup for Supabase Auth.
-- **O-5** The Phase 2 audit should report how many cafés have no email or phone on file; those claims always need a call, which affects pilot staffing.
+- **O-5** ~~The Phase 2 audit should report how many cafés have no email or phone on file.~~ **Answered (30 Dec 2026):** 69 of 128 cafés have neither, so their claims always need a call. Plan pilot staffing around that.
 - **O-6** The hours format must be agreed with the mobile app's overnight-hours fix before V1-03 is built.
+- **O-7** 116 of 128 cafés share a placeholder chain, `TEMP`, so decision 5 can't be applied until it is split. Nosta Coffee (3 cafés) and Junior Cafe (2) are each one business and get one chain each; every other café in `TEMP` gets its own.
 
 ## 12. Instructions for implementers and coding agents
 
