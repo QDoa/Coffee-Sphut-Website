@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { removedCafeImageUrls, removeUnusedCafeUploads } from "@/lib/admin/cafe-images";
 import type { AdminSaveResult } from "@/lib/admin/save-result";
+import { updateSocialLinks } from "@/lib/admin/social-links";
 import type { Json } from "@/types/database";
 
 const cafeSchema = z.object({
@@ -94,12 +95,14 @@ export async function saveCafeAction(
   const galleryUrlsRaw = formData.get("gallery_images")?.toString();
   const galleryUrls = galleryUrlsRaw?.split("\n").map((url) => url.trim()).filter(Boolean);
 
+  let storedSocialMedia: Json = null;
   if (id && id !== "new") {
     const [cafe, gallery] = await Promise.all([
-      supabase.from("Cafe").select("image_url").eq("id", Number(id)).single(),
+      supabase.from("Cafe").select("image_url, social_media").eq("id", Number(id)).single(),
       supabase.from("CafeImages").select("images_url").eq("cafe_id", Number(id)).maybeSingle(),
     ]);
     if (cafe.error || gallery.error) return { error: "Could not load the current café. No changes were saved." };
+    storedSocialMedia = cafe.data.social_media;
     const previousUrls = [cafe.data.image_url ?? "", ...(gallery.data?.images_url ?? [])];
     // Missing fields must not clear images when a form omits its Images panel.
     if (!formData.has("image_url")) parsed.data.image_url = cafe.data.image_url;
@@ -112,9 +115,13 @@ export async function saveCafeAction(
     stagedRemovals = removedCafeImageUrls(stagedRemovals, parsed.data.image_url ?? null, galleryUrls ?? []);
   }
 
+  const socialLinks = updateSocialLinks(storedSocialMedia, formData);
+  if (socialLinks.error !== undefined) return { error: socialLinks.error };
+
   const payload = {
     ...parsed.data,
     time_open,
+    social_media: socialLinks.value,
     amenities,
     reward_code: parsed.data.reward_code ? parsed.data.reward_code.trim() : null,
   };

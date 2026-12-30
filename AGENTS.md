@@ -109,6 +109,7 @@ Use **`pnpm`**. The repo has both `npm` and `pnpm` lock files; `pnpm-lock.yaml` 
 - Admin sign-in and recovery use the branded auth layout, visible labels, inline feedback, and 48px controls. Preserve Google sign-in, redirect targets, and existing server actions.
 - Every button that waits on a request shows a spinner: use `FormSubmitButton` inside a form, `LinkedFormSubmitButton` for a submit button linked by the `form` attribute, and `Button loading={…}` for click handlers. Track pending state per action/row so unrelated buttons don't spin. `Button` already provides press feedback (pressed colour + reduced-motion-safe scale); give raw `<button>` elements an equivalent `active:` state.
 - Build admin editors with `AdminForm`. Save actions return `AdminSaveResult` (`{ id }` or `{ error }`) instead of redirecting or throwing: saving keeps the editor open, a new record moves to its own edit page, and failed saves keep the entered values.
+- Café social links go through `lib/admin/social-links.ts`. Store full `https://` URLs under its standard keys (`Instagram`, `TikTok`, …), which the mobile app and partner portal rely on.
 - Use restrained hover, selected, and pending states in admin screens. Avoid entrance animations that delay access to forms or data.
 
 ### Motion & Accessibility
