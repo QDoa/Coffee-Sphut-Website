@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
 
 const questionSchema = z.object({
   question: z.string().min(1, "Question prompt is required").trim(),
@@ -13,7 +13,10 @@ const questionSchema = z.object({
   active: z.boolean(),
 });
 
-export async function saveQuestionAction(id: string | null, formData: FormData) {
+export async function saveQuestionAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   let options: string[] = [];
@@ -50,12 +53,18 @@ export async function saveQuestionAction(id: string | null, formData: FormData) 
       .eq("id", id);
     if (error) return { error: error.message };
   } else {
-    const { error } = await supabase.from("OnboardingQuestion").insert(payload);
+    const { data, error } = await supabase
+      .from("OnboardingQuestion")
+      .insert(payload)
+      .select("id")
+      .single();
     if (error) return { error: error.message };
+    id = data.id;
   }
 
   revalidatePath("/admin/questions");
-  redirect("/admin/questions");
+  revalidatePath(`/admin/questions/${id}`);
+  return { id };
 }
 
 export async function deleteQuestionAction(id: string) {

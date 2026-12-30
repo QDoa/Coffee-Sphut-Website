@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { removedCafeImageUrls, removeUnusedCafeUploads } from "@/lib/admin/cafe-images";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
+import type { Json } from "@/types/database";
 
 const cafeSchema = z.object({
   name: z.string().min(1, "Name is required").trim(),
@@ -26,16 +27,13 @@ const cafeSchema = z.object({
   image_url: z.string().optional().nullable(),
 });
 
-export async function saveCafeAction(id: string | null, formData: FormData): Promise<{ error: string; cafeId?: string }> {
+export async function saveCafeAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   const staff = await requireStaff("editor");
-  if (!id || id === "new") {
-    const persistedId = formData.get("persisted_cafe_id")?.toString();
-    if (persistedId) {
-      if (!/^[1-9]\d*$/.test(persistedId)) return { error: "Invalid café ID." };
-      id = persistedId;
-    }
-  }
   const isNew = !id || id === "new";
+  if (!isNew && !/^[1-9]\d*$/.test(id!)) return { error: "Invalid café ID." };
   if (formData.get("images_uploading") === "true") return { error: "Wait for the image uploads to finish before saving the café." };
 
   let stagedRemovals: string[] = [];
@@ -72,13 +70,14 @@ export async function saveCafeAction(id: string | null, formData: FormData): Pro
   }
 
   // Parse hours and amenities if provided
-  let time_open = null;
-  const timeOpenRaw = formData.get("time_open_json")?.toString();
+  let time_open: Json = null;
+  const timeOpenRaw = formData.get("time_open_json")?.toString().trim();
   if (timeOpenRaw) {
     try {
       time_open = JSON.parse(timeOpenRaw);
     } catch {
-      // ignore
+      // Saving anyway would silently clear the café's hours.
+      return { error: "Operating hours are not valid JSON. Correct them in Location & Hours, then save again." };
     }
   }
 
@@ -100,7 +99,7 @@ export async function saveCafeAction(id: string | null, formData: FormData): Pro
       supabase.from("Cafe").select("image_url").eq("id", Number(id)).single(),
       supabase.from("CafeImages").select("images_url").eq("cafe_id", Number(id)).maybeSingle(),
     ]);
-    if (cafe.error || gallery.error) return { error: "Could not load the current café images. No changes were saved." };
+    if (cafe.error || gallery.error) return { error: "Could not load the current café. No changes were saved." };
     const previousUrls = [cafe.data.image_url ?? "", ...(gallery.data?.images_url ?? [])];
     // Missing fields must not clear images when a form omits its Images panel.
     if (!formData.has("image_url")) parsed.data.image_url = cafe.data.image_url;
@@ -155,7 +154,7 @@ export async function saveCafeAction(id: string | null, formData: FormData): Pro
       const { error } = await supabase
         .from("CafeImages")
         .upsert({ cafe_id: data.id, images_url: galleryUrls });
-      if (error) return { error: `The café was created, but its gallery could not be saved. Save again to retry: ${error.message}`, cafeId: String(data.id) };
+      if (error) return { error: `The café was created, but its gallery could not be saved. Save again to retry: ${error.message}`, id };
     }
   }
 
@@ -166,13 +165,15 @@ export async function saveCafeAction(id: string | null, formData: FormData): Pro
       await removeUnusedCafeUploads(supabase, stagedRemovals, process.env.SUPABASE_URL!);
     } catch (error) {
       revalidatePath("/stores");
+      revalidatePath(`/admin/cafes/${id}`);
       return { error: `Café changes were saved, but image cleanup failed. Save again to retry. ${error instanceof Error ? error.message : "Please try again."}` };
     }
   }
 
   revalidatePath("/admin/cafes");
+  revalidatePath(`/admin/cafes/${id}`);
   revalidatePath("/stores");
-  redirect("/admin/cafes");
+  return { id };
 }
 
 export async function deleteCafeAction(id: number) {

@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
 
 // Common slugifier
 function slugify(text: string) {
@@ -28,7 +28,10 @@ const postSchema = z.object({
   body_text: z.string().optional().nullable(),
 });
 
-export async function savePostAction(id: string | null, formData: FormData) {
+export async function savePostAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const title = formData.get("title")?.toString().trim() || "";
@@ -66,11 +69,9 @@ export async function savePostAction(id: string | null, formData: FormData) {
     if (error) return { error: error.message };
 
     // Update categories
-    await supabase.from("PostCategory").delete().eq("post_id", id);
-    if (selectedCategoryIds.length > 0) {
-      await supabase.from("PostCategory").insert(
-        selectedCategoryIds.map((cid) => ({ post_id: id!, category_id: cid }))
-      );
+    const { error: clearError } = await supabase.from("PostCategory").delete().eq("post_id", id);
+    if (clearError) {
+      return { error: `The post was saved, but its categories could not be updated: ${clearError.message}` };
     }
   } else {
     const { data, error } = await supabase
@@ -84,16 +85,24 @@ export async function savePostAction(id: string | null, formData: FormData) {
 
     if (error) return { error: error.message };
     id = data.id;
+  }
 
-    if (selectedCategoryIds.length > 0) {
-      await supabase.from("PostCategory").insert(
-        selectedCategoryIds.map((cid) => ({ post_id: id!, category_id: cid }))
-      );
+  if (selectedCategoryIds.length > 0) {
+    const postId = id;
+    const { error } = await supabase
+      .from("PostCategory")
+      .insert(selectedCategoryIds.map((cid) => ({ post_id: postId, category_id: cid })));
+    if (error) {
+      return {
+        error: `The post was saved, but its categories were not. Save again to retry: ${error.message}`,
+        id: postId,
+      };
     }
   }
 
   revalidatePath("/admin/posts");
-  redirect("/admin/posts");
+  revalidatePath(`/admin/posts/${id}`);
+  return { id };
 }
 
 export async function setPostPublishStatusAction(id: string, publishedAt: string | null) {
@@ -121,7 +130,10 @@ export async function deletePostAction(id: string) {
 // ----------------------------------------------------
 // RECIPES
 // ----------------------------------------------------
-export async function saveRecipeAction(id: string | null, formData: FormData) {
+export async function saveRecipeAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const title = formData.get("title")?.toString().trim() || "";
@@ -175,7 +187,8 @@ export async function saveRecipeAction(id: string | null, formData: FormData) {
   }
 
   revalidatePath("/admin/recipes");
-  redirect("/admin/recipes");
+  revalidatePath(`/admin/recipes/${id}`);
+  return { id };
 }
 
 export async function setRecipePublishStatusAction(id: string, publishedAt: string | null) {
@@ -203,7 +216,10 @@ export async function deleteRecipeAction(id: string) {
 // ----------------------------------------------------
 // EVENTS
 // ----------------------------------------------------
-export async function saveEventAction(id: string | null, formData: FormData) {
+export async function saveEventAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const title = formData.get("title")?.toString().trim() || "";
@@ -248,7 +264,8 @@ export async function saveEventAction(id: string | null, formData: FormData) {
   }
 
   revalidatePath("/admin/events");
-  redirect("/admin/events");
+  revalidatePath(`/admin/events/${id}`);
+  return { id };
 }
 
 export async function setEventPublishStatusAction(id: string, publishedAt: string | null) {

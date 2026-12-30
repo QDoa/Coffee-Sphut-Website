@@ -108,6 +108,7 @@ Use **`pnpm`**. The repo has both `npm` and `pnpm` lock files; `pnpm-lock.yaml` 
 - Keep desktop and mobile navigation equivalent, with active links and breadcrumbs. Preserve role-based visibility and all server-side `requireStaff` / `requireAdmin` checks; navigation visibility is not authorization.
 - Admin sign-in and recovery use the branded auth layout, visible labels, inline feedback, and 48px controls. Preserve Google sign-in, redirect targets, and existing server actions.
 - Every button that waits on a request shows a spinner: use `FormSubmitButton` inside a form, `LinkedFormSubmitButton` for a submit button linked by the `form` attribute, and `Button loading={…}` for click handlers. Track pending state per action/row so unrelated buttons don't spin. `Button` already provides press feedback (pressed colour + reduced-motion-safe scale); give raw `<button>` elements an equivalent `active:` state.
+- Build admin editors with `AdminForm`. Save actions return `AdminSaveResult` (`{ id }` or `{ error }`) instead of redirecting or throwing: saving keeps the editor open, a new record moves to its own edit page, and failed saves keep the entered values.
 - Use restrained hover, selected, and pending states in admin screens. Avoid entrance animations that delay access to forms or data.
 
 ### Motion & Accessibility
@@ -134,7 +135,7 @@ Use **`pnpm`**. The repo has both `npm` and `pnpm` lock files; `pnpm-lock.yaml` 
 - Delete managed café uploads through the authenticated Supabase Storage API (`storage.from(bucket).remove(paths)`), never SQL/PostgREST deletes on `storage.objects` or `storage.buckets`. Preserve the existing admin-only deletion policy.
 - Save existing café image references before cleaning up removed files. Keep failed cleanup candidates for retries, retain files referenced by another café, and only delete this project's `media/cafes/` uploads. Other image URLs are detached rather than deleted.
 - Café editor tab panels stay mounted to preserve form fields across tabs. Menu-item inputs use their separate form via the `form` attribute; never nest forms.
-- Preserve uncontrolled café fields on failed saves: prevent the native form action reset and dispatch `useActionState` inside a transition. Keep pending feedback and inline error focus working.
+- Preserve uncontrolled café fields on failed saves: prevent the native form action reset and dispatch `useActionState` inside a transition. `AdminForm` does this for every editor. Keep pending feedback and inline error focus working.
 - Always use Next.js `Image` component with explicit `width` and `height`
 - Add `priority` for above-the-fold images
 - Remote images must match patterns in `next.config.ts` (Vercel Blob storage configured)

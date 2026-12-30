@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { saveChainAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,12 +34,6 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
     chain = data;
   }
 
-  const formAction = async (formData: FormData) => {
-    "use server";
-    const res = await saveChainAction(isNew ? null : id, formData);
-    if (res?.error) throw new Error(res.error);
-  };
-
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -58,7 +53,13 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={formAction} className="space-y-4">
+          <AdminForm
+            action={saveChainAction}
+            recordId={isNew ? null : id}
+            basePath="/admin/chains"
+            recordLabel="Chain"
+            className="space-y-4"
+          >
             <div className="space-y-2">
               <Label htmlFor="name">Chain Name</Label>
               <Input
@@ -87,11 +88,11 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
 
             <div className="flex justify-end gap-3 pt-4">
               <Button asChild variant="outline">
-                <Link href="/admin/chains">Cancel</Link>
+                <Link href="/admin/chains">Close</Link>
               </Button>
               <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Chain</FormSubmitButton>
             </div>
-          </form>
+          </AdminForm>
         </CardContent>
       </Card>
 

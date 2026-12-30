@@ -31,8 +31,6 @@ export default async function QuestionEditPage({ params }: QuestionEditPageProps
     question = data;
   }
 
-  const formAction = saveQuestionAction.bind(null, isNew ? null : id);
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -52,7 +50,7 @@ export default async function QuestionEditPage({ params }: QuestionEditPageProps
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <QuestionForm question={question} action={formAction} />
+          <QuestionForm question={question} action={saveQuestionAction} />
         </div>
 
         <div className="space-y-6">

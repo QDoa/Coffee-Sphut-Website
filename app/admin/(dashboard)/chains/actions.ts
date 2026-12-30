@@ -1,17 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
 
 const chainSchema = z.object({
   name: z.string().min(1, "Name is required").trim(),
   loyalty_threshold: z.coerce.number().int().min(1, "Threshold must be at least 1"),
 });
 
-export async function saveChainAction(id: string | null, formData: FormData) {
+export async function saveChainAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const parsed = chainSchema.safeParse({
@@ -50,7 +53,8 @@ export async function saveChainAction(id: string | null, formData: FormData) {
   }
 
   revalidatePath("/admin/chains");
-  redirect("/admin/chains");
+  revalidatePath(`/admin/chains/${id}`);
+  return { id };
 }
 
 export async function deleteChainAction(id: string) {

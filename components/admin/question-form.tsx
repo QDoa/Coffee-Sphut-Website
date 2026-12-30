@@ -4,6 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/form-submit-button";
+import { AdminForm } from "@/components/admin/admin-form";
+import type { AdminSaveAction } from "@/lib/admin/save-result";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,7 +20,7 @@ interface QuestionFormProps {
     priority: number;
     active: boolean;
   } | null;
-  action: (formData: FormData) => Promise<any>;
+  action: AdminSaveAction;
 }
 
 export function QuestionForm({ question, action }: QuestionFormProps) {
@@ -28,9 +31,6 @@ export function QuestionForm({ question, action }: QuestionFormProps) {
   const [options, setOptions] = useState<string[]>(
     initialOptions.length > 0 ? initialOptions : ["Option 1", "Option 2"]
   );
-
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const addOption = () => {
     setOptions([...options, `Option ${options.length + 1}`]);
@@ -46,36 +46,16 @@ export function QuestionForm({ question, action }: QuestionFormProps) {
     setOptions(updated);
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-
-    const formData = new FormData(e.currentTarget);
-    const cleanOptions = options.map((s) => s.trim()).filter((s) => s.length > 0);
-    formData.set("options", JSON.stringify(cleanOptions));
-
-    try {
-      const res = await action(formData);
-      if (res?.error) {
-        setError(res.error);
-        setSubmitting(false);
-      }
-    } catch (err: any) {
-      if (err?.message !== "NEXT_REDIRECT") {
-        setError(err.message || "Failed to save question");
-        setSubmitting(false);
-      }
-    }
-  };
+  const cleanOptions = options.map((option) => option.trim()).filter(Boolean);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="p-3 text-sm rounded bg-destructive/15 text-destructive border border-destructive/20">
-          {error}
-        </div>
-      )}
+    <AdminForm
+      action={action}
+      recordId={question?.id ?? null}
+      basePath="/admin/questions"
+      recordLabel="Question"
+    >
+      <input type="hidden" name="options" value={JSON.stringify(cleanOptions)} />
 
       <Card>
         <CardHeader>
@@ -174,12 +154,10 @@ export function QuestionForm({ question, action }: QuestionFormProps) {
 
       <div className="flex justify-end gap-3 pt-4 border-t">
         <Button asChild variant="outline">
-          <Link href="/admin/questions">Cancel</Link>
+          <Link href="/admin/questions">Close</Link>
         </Button>
-        <Button type="submit" loading={submitting}>
-          {submitting ? "Saving..." : "Save Question"}
-        </Button>
+        <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Question</FormSubmitButton>
       </div>
-    </form>
+    </AdminForm>
   );
 }

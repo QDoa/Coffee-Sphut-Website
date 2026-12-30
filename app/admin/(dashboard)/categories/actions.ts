@@ -1,17 +1,20 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
 
 const categorySchema = z.object({
   title: z.string().min(1, "Title is required").trim(),
   description: z.string().optional().nullable(),
 });
 
-export async function saveCategoryAction(id: string | null, formData: FormData) {
+export async function saveCategoryAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const title = formData.get("title")?.toString().trim() || "";
@@ -22,7 +25,7 @@ export async function saveCategoryAction(id: string | null, formData: FormData) 
   });
 
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0].message);
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -32,14 +35,20 @@ export async function saveCategoryAction(id: string | null, formData: FormData) 
       .from("Category")
       .update(parsed.data)
       .eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) return { error: error.message };
   } else {
-    const { error } = await supabase.from("Category").insert(parsed.data);
-    if (error) throw new Error(error.message);
+    const { data, error } = await supabase
+      .from("Category")
+      .insert(parsed.data)
+      .select("id")
+      .single();
+    if (error) return { error: error.message };
+    id = data.id;
   }
 
   revalidatePath("/admin/categories");
-  redirect("/admin/categories");
+  revalidatePath(`/admin/categories/${id}`);
+  return { id };
 }
 
 export async function deleteCategoryAction(id: string) {
