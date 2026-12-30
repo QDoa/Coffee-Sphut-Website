@@ -1,6 +1,6 @@
 # Partner Portal v1 — UI/UX Review
 
-**Reviewed:** `docs/partner-portal/designs/` (Pass 1: 136 screens · Pass 2: 150 HTML/PNG screens)  
+**Reviewed:** `docs/partner-portal/designs/` (Pass 1: 136 screens · Pass 2: 150 HTML/PNG screens; the committed export has 154)  
 **Reference:** [PRD v1](PRD-v1.md) · [Design README](designs/README.md) · [Components & Tokens](designs/00-start-here/S-Components.html)  
 **Date:** 15 Nov 2026 (Updated after Pass 2)
 
@@ -26,8 +26,7 @@ A second-pass review of the updated [`docs/partner-portal/designs/`](designs/) (
   - [E-ClaimRejected.png](designs/05-emails/E-ClaimRejected.png), [E-EditApproved.png](designs/05-emails/E-EditApproved.png), [E-EditRejected.html](designs/05-emails/E-EditRejected.html): Fixed subject café mismatch and added plain-text fallback URLs.
 
 ### Remaining Minor Polish
-1. **README route typo:** [designs/README.md](designs/README.md#L153) lists `Admin · edit detail, before/after` as `/partner/cafes/[id]/edit` instead of `/admin/partner-queue/[id]`.
-2. **Edit footer CTA wording (minor):** In [M-Edit.png](designs/02-owner/M-Edit.png), the sticky footer reads `2 sections changed · 1 photo uploading, 1 failed` with an enabled `Review and send` CTA (which leads to the review screen where `Send for review` is disabled until uploads resolve). Labelling it `Review changes` when uploads are not ready would set expectations slightly more clearly.
+1. **Edit footer CTA wording (minor):** In [M-Edit.png](designs/02-owner/M-Edit.png), the sticky footer reads `2 sections changed · 1 photo uploading, 1 failed` with an enabled `Review and send` CTA (which leads to the review screen where `Send for review` is disabled until uploads resolve). Labelling it `Review changes` when uploads are not ready would set expectations slightly more clearly.
 
 ---
 
@@ -65,7 +64,7 @@ The Phase 1 design system and screen coverage are strong: warm parchment/ivory s
 
 2. **Missing Team Member Role / Café Assignment Editor**
    - **Where:** [M-Team.html](designs/02-owner/M-Team.html), [D-Team.html](designs/02-owner/D-Team.html)
-   - **Issue:** Clicking `...` on a team member jumps straight to [D-StRemove.html](designs/03-states/D-StRemove.html) (Remove member). There is no UI for changing an existing member's role (Owner ↔ Manager) or editing which cafés a Manager can access (`V1-09`).
+   - **Issue:** Clicking `...` on a team member jumps straight to [D-StRemove.html](designs/03-states/D-StRemove.html) (Remove member). There is no UI for changing an existing member's role (Owner ↔ Manager) or editing which cafés a Manager can access (`V1-07`).
    - **Improvement:** Add an action menu / bottom sheet with **"Change role or cafés"** and **"Remove from team"**.
 
 3. **Inconsistent Edit Section Grouping (Mobile vs. Desktop)**
