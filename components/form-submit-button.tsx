@@ -14,18 +14,25 @@ export function FormSubmitButton({
   pendingLabel,
   disabled,
   className,
+  name,
+  value,
   ...props
 }: FormSubmitButtonProps) {
-  const { pending } = useFormStatus();
+  const { pending, data } = useFormStatus();
+  // With several submit buttons, only the one that was clicked is loading.
+  const loading =
+    pending && (name === undefined || value === undefined || data.get(name) === String(value));
   return (
     <Button
       {...props}
       type="submit"
-      disabled={disabled}
-      loading={pending}
+      name={name}
+      value={value}
+      disabled={disabled || pending}
+      loading={loading}
       className={cn("h-12 w-full", className)}
     >
-      {pending ? pendingLabel : children}
+      {loading ? pendingLabel : children}
     </Button>
   );
 }

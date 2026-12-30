@@ -10,6 +10,7 @@ import {
   setEventPublishStatusAction,
 } from "@/app/admin/actions/content";
 import { Button } from "@/components/ui/button";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,12 +55,6 @@ export default async function EventEditPage({ params }: EventEditPageProps) {
     event = data;
   }
 
-  const formAction = async (formData: FormData) => {
-    "use server";
-    const res = await saveEventAction(isNew ? null : id, formData);
-    if (res?.error) throw new Error(res.error);
-  };
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -95,7 +90,12 @@ export default async function EventEditPage({ params }: EventEditPageProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main form */}
         <div className="lg:col-span-2 space-y-6">
-          <form action={formAction} className="space-y-6">
+          <AdminForm
+            action={saveEventAction}
+            recordId={isNew ? null : id}
+            basePath="/admin/events"
+            recordLabel="Event"
+          >
             <Card>
               <CardHeader>
                 <CardTitle>Event Information</CardTitle>
@@ -211,7 +211,7 @@ export default async function EventEditPage({ params }: EventEditPageProps) {
 
                 <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
                   <Button asChild variant="outline">
-                    <Link href="/admin/events">Cancel</Link>
+                    <Link href="/admin/events">Close</Link>
                   </Button>
                   <FormSubmitButton
                     name="intent"
@@ -235,7 +235,7 @@ export default async function EventEditPage({ params }: EventEditPageProps) {
                 </div>
               </CardContent>
             </Card>
-          </form>
+          </AdminForm>
         </div>
 
         {/* Sidebar controls */}

@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAdminFormSaveCount } from "@/components/admin/admin-form";
 import { removedCafeImageUrls } from "@/lib/admin/cafe-images";
 import { uploadMedia } from "@/lib/admin/upload-media";
 
@@ -39,6 +40,15 @@ export function CafeImageManager({
   const [coverUrl, setCoverUrl] = useState<string>(initialCoverUrl || "");
   const [galleryUrls, setGalleryUrls] = useState<string[]>(initialGalleryUrls);
   const [knownUrls, setKnownUrls] = useState<string[]>([initialCoverUrl || "", ...initialGalleryUrls]);
+
+  // A successful save has already cleaned up the removed images, so stop
+  // submitting them. Failed saves keep them, which lets saving again retry.
+  const saveCount = useAdminFormSaveCount();
+  const [handledSaveCount, setHandledSaveCount] = useState(saveCount);
+  if (handledSaveCount !== saveCount) {
+    setHandledSaveCount(saveCount);
+    setKnownUrls([coverUrl, ...galleryUrls]);
+  }
 
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);

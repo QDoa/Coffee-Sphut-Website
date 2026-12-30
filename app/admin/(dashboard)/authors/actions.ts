@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
+import type { AdminSaveResult } from "@/lib/admin/save-result";
 
 const authorSchema = z.object({
   name: z.string().min(1, "Name is required").trim(),
@@ -22,7 +22,10 @@ function slugify(text: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-export async function saveAuthorAction(id: string | null, formData: FormData) {
+export async function saveAuthorAction(
+  id: string | null,
+  formData: FormData,
+): Promise<AdminSaveResult> {
   await requireStaff("editor");
 
   const name = formData.get("name")?.toString().trim() || "";
@@ -47,7 +50,7 @@ export async function saveAuthorAction(id: string | null, formData: FormData) {
   });
 
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0].message);
+    return { error: parsed.error.issues[0].message };
   }
 
   const supabase = await createClient();
@@ -64,14 +67,20 @@ export async function saveAuthorAction(id: string | null, formData: FormData) {
       .from("Author")
       .update(payload)
       .eq("id", id);
-    if (error) throw new Error(error.message);
+    if (error) return { error: error.message };
   } else {
-    const { error } = await supabase.from("Author").insert(payload);
-    if (error) throw new Error(error.message);
+    const { data, error } = await supabase
+      .from("Author")
+      .insert(payload)
+      .select("id")
+      .single();
+    if (error) return { error: error.message };
+    id = data.id;
   }
 
   revalidatePath("/admin/authors");
-  redirect("/admin/authors");
+  revalidatePath(`/admin/authors/${id}`);
+  return { id };
 }
 
 export async function deleteAuthorAction(id: string) {

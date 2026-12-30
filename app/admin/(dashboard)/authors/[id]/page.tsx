@@ -7,6 +7,7 @@ import { requireStaff } from "@/lib/admin/auth";
 import { SingleImageUploader } from "@/components/admin/single-image-uploader";
 import { saveAuthorAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,11 +37,6 @@ export default async function AuthorEditPage({ params }: AuthorEditPageProps) {
     if (!data) notFound();
     author = data;
   }
-
-  const formAction = async (formData: FormData) => {
-    "use server";
-    await saveAuthorAction(isNew ? null : id, formData);
-  };
 
   const bioDefaultValue =
     typeof author?.bio === "string"
@@ -83,7 +79,12 @@ export default async function AuthorEditPage({ params }: AuthorEditPageProps) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <form action={formAction} className="space-y-6">
+          <AdminForm
+            action={saveAuthorAction}
+            recordId={isNew ? null : id}
+            basePath="/admin/authors"
+            recordLabel="Author"
+          >
             <Card>
               <CardHeader>
                 <CardTitle>Author Profile</CardTitle>
@@ -127,13 +128,13 @@ export default async function AuthorEditPage({ params }: AuthorEditPageProps) {
 
                 <div className="flex justify-end gap-3 pt-4 border-t">
                   <Button asChild variant="outline">
-                    <Link href="/admin/authors">Cancel</Link>
+                    <Link href="/admin/authors">Close</Link>
                   </Button>
                   <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Author</FormSubmitButton>
                 </div>
               </CardContent>
             </Card>
-          </form>
+          </AdminForm>
         </div>
 
         <div className="space-y-6">

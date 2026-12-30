@@ -36,8 +36,6 @@ export default async function RecipeEditPage({ params }: RecipeEditPageProps) {
     recipe = data;
   }
 
-  const formAction = saveRecipeAction.bind(null, isNew ? null : id);
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -73,7 +71,7 @@ export default async function RecipeEditPage({ params }: RecipeEditPageProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main form */}
         <div className="lg:col-span-2">
-          <RecipeForm recipe={recipe} action={formAction} />
+          <RecipeForm recipe={recipe} action={saveRecipeAction} />
         </div>
 
         {/* Sidebar controls */}

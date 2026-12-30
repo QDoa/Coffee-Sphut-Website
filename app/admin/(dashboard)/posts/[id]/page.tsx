@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { PublishingControls } from "@/components/admin/publishing-controls";
@@ -55,12 +56,6 @@ export default async function PostEditPage({ params }: PostEditPageProps) {
     postCategoryIds = pcData?.map((pc) => pc.category_id) || [];
   }
 
-  const formAction = async (formData: FormData) => {
-    "use server";
-    const res = await savePostAction(isNew ? null : id, formData);
-    if (res?.error) throw new Error(res.error);
-  };
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -96,7 +91,12 @@ export default async function PostEditPage({ params }: PostEditPageProps) {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Main form */}
         <div className="lg:col-span-2 space-y-6">
-          <form action={formAction} id="post-form" className="space-y-6">
+          <AdminForm
+            action={savePostAction}
+            recordId={isNew ? null : id}
+            basePath="/admin/posts"
+            recordLabel="Post"
+          >
             <Card>
               <CardHeader>
                 <CardTitle>Article Content</CardTitle>
@@ -188,7 +188,7 @@ export default async function PostEditPage({ params }: PostEditPageProps) {
 
                 <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
                   <Button asChild variant="outline">
-                    <Link href="/admin/posts">Cancel</Link>
+                    <Link href="/admin/posts">Close</Link>
                   </Button>
                   <FormSubmitButton
                     name="intent"
@@ -212,7 +212,7 @@ export default async function PostEditPage({ params }: PostEditPageProps) {
                 </div>
               </CardContent>
             </Card>
-          </form>
+          </AdminForm>
         </div>
 
         {/* Sidebar controls */}

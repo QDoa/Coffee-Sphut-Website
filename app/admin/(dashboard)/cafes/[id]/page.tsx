@@ -4,10 +4,11 @@ import Image from "next/image";
 import { ArrowLeft, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
-import { CafeForm } from "@/components/admin/cafe-form";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { LinkedFormSubmitButton } from "@/components/linked-form-submit-button";
 import { CafeImageManager } from "@/components/admin/cafe-image-manager";
+import { SocialLinksFields } from "@/components/admin/social-links-fields";
 import { saveCafeAction, saveMenuItemAction, deleteMenuItemAction } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,7 @@ import {
 import { HistoryPanel } from "@/components/admin/history-panel";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { readSocialLinks } from "@/lib/admin/social-links";
 
 interface CafeEditPageProps {
   params: Promise<{ id: string }>;
@@ -116,7 +118,12 @@ export default async function CafeEditPage({ params }: CafeEditPageProps) {
           await saveMenuItemAction(Number(id), formData);
         }} />
       )}
-      <CafeForm action={saveCafeAction.bind(null, isNew ? null : id)}>
+      <AdminForm
+        action={saveCafeAction}
+        recordId={isNew ? null : id}
+        basePath="/admin/cafes"
+        recordLabel="Café"
+      >
         <Tabs defaultValue="details" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 gap-1 group-data-[orientation=horizontal]/tabs:h-auto sm:grid-cols-3 xl:grid-cols-5">
             <TabsTrigger className="h-auto min-h-11 whitespace-normal px-3 py-2 text-center" value="details">Details</TabsTrigger>
@@ -300,7 +307,7 @@ export default async function CafeEditPage({ params }: CafeEditPageProps) {
           <TabsContent value="contact" forceMount className="data-[state=inactive]:hidden">
             <Card>
               <CardHeader>
-                <CardTitle>Contact Information & Amenities</CardTitle>
+                <CardTitle>Contact, Social & Amenities</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -318,7 +325,9 @@ export default async function CafeEditPage({ params }: CafeEditPageProps) {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <SocialLinksFields links={readSocialLinks(cafe?.social_media).links} />
+
+                <div className="space-y-2 border-t pt-4">
                   <Label htmlFor="amenities">Amenities (comma-separated)</Label>
                   <Input
                     id="amenities"
@@ -428,12 +437,12 @@ export default async function CafeEditPage({ params }: CafeEditPageProps) {
 
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button asChild variant="outline">
-              <Link href="/admin/cafes">Cancel</Link>
+              <Link href="/admin/cafes">Close</Link>
             </Button>
             <FormSubmitButton pendingLabel="Saving café…" className="h-10 w-auto">Save Cafe</FormSubmitButton>
           </div>
         </Tabs>
-      </CafeForm>
+      </AdminForm>
 
       {!isNew && <HistoryPanel tableName="Cafe" recordId={id} />}
     </div>

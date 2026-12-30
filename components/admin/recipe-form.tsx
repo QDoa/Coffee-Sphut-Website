@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormSubmitButton } from "@/components/form-submit-button";
+import { AdminForm } from "@/components/admin/admin-form";
+import type { AdminSaveAction } from "@/lib/admin/save-result";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,7 +33,7 @@ interface RecipeFormProps {
     ingredients: any;
     instructions: any;
   } | null;
-  action: (formData: FormData) => Promise<any>;
+  action: AdminSaveAction;
 }
 
 export function RecipeForm({ recipe, action }: RecipeFormProps) {
@@ -61,9 +63,6 @@ export function RecipeForm({ recipe, action }: RecipeFormProps) {
   const [instructions, setInstructions] = useState<string[]>(
     initialInstructions.length > 0 ? initialInstructions : [""]
   );
-
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   // Ingredient helpers
   const addIngredient = () => {
@@ -104,45 +103,21 @@ export function RecipeForm({ recipe, action }: RecipeFormProps) {
     setInstructions(updated);
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-
-    const submitter = (e.nativeEvent as SubmitEvent).submitter;
-    const formData = new FormData(e.currentTarget, submitter);
-
-    // Filter out empty ingredients
-    const cleanIngredients = ingredients.filter((i) => i.name.trim() !== "");
-    formData.set("ingredients", JSON.stringify(cleanIngredients));
-
-    // Filter out empty instructions
-    const cleanInstructions = instructions
-      .filter((step) => step.trim() !== "")
-      .map((text, idx) => ({ step: idx + 1, text }));
-    formData.set("instructions", JSON.stringify(cleanInstructions));
-
-    try {
-      const res = await action(formData);
-      if (res?.error) {
-        setError(res.error);
-        setSubmitting(false);
-      }
-    } catch (err: any) {
-      if (err?.message !== "NEXT_REDIRECT") {
-        setError(err.message || "Failed to save recipe");
-        setSubmitting(false);
-      }
-    }
-  };
+  // Leave out rows that have not been filled in.
+  const cleanIngredients = ingredients.filter((ingredient) => ingredient.name.trim() !== "");
+  const cleanInstructions = instructions
+    .filter((step) => step.trim() !== "")
+    .map((text, index) => ({ step: index + 1, text }));
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="p-3 text-sm rounded bg-destructive/15 text-destructive border border-destructive/20">
-          {error}
-        </div>
-      )}
+    <AdminForm
+      action={action}
+      recordId={recipe?.id ?? null}
+      basePath="/admin/recipes"
+      recordLabel="Recipe"
+    >
+      <input type="hidden" name="ingredients" value={JSON.stringify(cleanIngredients)} />
+      <input type="hidden" name="instructions" value={JSON.stringify(cleanInstructions)} />
 
       <Card>
         <CardHeader>
@@ -344,30 +319,28 @@ export function RecipeForm({ recipe, action }: RecipeFormProps) {
 
       <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
         <Button asChild variant="outline">
-          <Link href="/admin/recipes">Cancel</Link>
+          <Link href="/admin/recipes">Close</Link>
         </Button>
         <FormSubmitButton
           name="intent"
           value="draft"
           variant={recipe ? "default" : "outline"}
           pendingLabel="Saving..."
-          disabled={submitting}
           className="h-9 w-auto"
         >
-          {submitting ? "Saving..." : recipe ? "Save Recipe" : "Save Draft"}
+          {recipe ? "Save Recipe" : "Save Draft"}
         </FormSubmitButton>
         {!recipe && (
           <FormSubmitButton
             name="intent"
             value="publish"
             pendingLabel="Publishing..."
-            disabled={submitting}
             className="h-9 w-auto"
           >
-            {submitting ? "Saving..." : "Publish Now"}
+            Publish Now
           </FormSubmitButton>
         )}
       </div>
-    </form>
+    </AdminForm>
   );
 }

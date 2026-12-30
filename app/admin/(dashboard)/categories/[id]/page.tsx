@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/admin/auth";
 import { saveCategoryAction } from "../actions";
 import { Button } from "@/components/ui/button";
+import { AdminForm } from "@/components/admin/admin-form";
 import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,11 +36,6 @@ export default async function CategoryEditPage({ params }: CategoryEditPageProps
     category = data;
   }
 
-  const formAction = async (formData: FormData) => {
-    "use server";
-    await saveCategoryAction(isNew ? null : id, formData);
-  };
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
@@ -59,7 +55,12 @@ export default async function CategoryEditPage({ params }: CategoryEditPageProps
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
-          <form action={formAction} className="space-y-6">
+          <AdminForm
+            action={saveCategoryAction}
+            recordId={isNew ? null : id}
+            basePath="/admin/categories"
+            recordLabel="Category"
+          >
             <Card>
               <CardHeader>
                 <CardTitle>Category Details</CardTitle>
@@ -84,13 +85,13 @@ export default async function CategoryEditPage({ params }: CategoryEditPageProps
 
                 <div className="flex justify-end gap-3 pt-4 border-t">
                   <Button asChild variant="outline">
-                    <Link href="/admin/categories">Cancel</Link>
+                    <Link href="/admin/categories">Close</Link>
                   </Button>
                   <FormSubmitButton pendingLabel="Saving…" className="h-9 w-auto">Save Category</FormSubmitButton>
                 </div>
               </CardContent>
             </Card>
-          </form>
+          </AdminForm>
         </div>
 
         <div className="space-y-6">
