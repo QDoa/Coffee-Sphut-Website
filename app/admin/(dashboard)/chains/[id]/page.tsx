@@ -10,6 +10,7 @@ import { FormSubmitButton } from "@/components/form-submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ChainCafes } from "@/components/admin/chain-cafes";
 import { HistoryPanel } from "@/components/admin/history-panel";
 
 interface ChainEditPageProps {
@@ -35,7 +36,7 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
         <Button asChild variant="ghost" size="sm">
           <Link href="/admin/chains">
@@ -95,6 +96,8 @@ export default async function ChainEditPage({ params }: ChainEditPageProps) {
           </AdminForm>
         </CardContent>
       </Card>
+
+      {!isNew && <ChainCafes chainId={id} />}
 
       {!isNew && <HistoryPanel tableName="Chains" recordId={id} />}
     </div>
