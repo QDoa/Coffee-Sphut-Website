@@ -25,7 +25,9 @@ test("handles become full profile links", () => {
   assert.equal(normalize("TikTok", "@cafe"), "https://www.tiktok.com/@cafe");
   assert.equal(normalize("X", "@cafe"), "https://x.com/cafe");
   assert.equal(normalize("Facebook", "@cafe"), undefined);
-  assert.equal(normalize("Instagram", "@bad/handle"), undefined);
+  for (const input of ["@", "@.", "@..", "@bad/handle"]) {
+    assert.equal(normalize("Instagram", input), undefined, input);
+  }
 });
 
 test("links are upgraded to https and stripped of share tracking", () => {

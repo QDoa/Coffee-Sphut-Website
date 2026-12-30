@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FocusEvent } from "react";
+import { useAdminFormSaveCount } from "@/components/admin/admin-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -15,6 +16,7 @@ interface SocialLinksFieldsProps {
 }
 
 export function SocialLinksFields({ links }: SocialLinksFieldsProps): React.JSX.Element {
+  const saveCount = useAdminFormSaveCount();
   return (
     <fieldset className="space-y-4 border-t pt-4">
       <legend className="sr-only">Social media links</legend>
@@ -27,10 +29,11 @@ export function SocialLinksFields({ links }: SocialLinksFieldsProps): React.JSX.
       <div className="grid gap-4 sm:grid-cols-2">
         {SOCIAL_PLATFORMS.map((platform) => {
           const savedUrl = links[platform.key] ?? "";
-          // Keyed by the saved link so a save shows the exact URL it stored.
+          // Reset after every save to show the stored URL, even when the typed
+          // text normalizes to the link that was already saved.
           return (
             <SocialLinkField
-              key={`${platform.key}:${savedUrl}`}
+              key={`${platform.key}:${saveCount}:${savedUrl}`}
               platform={platform}
               savedUrl={savedUrl}
             />
@@ -79,6 +82,7 @@ function SocialLinkField({ platform, savedUrl }: SocialLinkFieldProps): React.JS
         spellCheck={false}
         defaultValue={savedUrl}
         placeholder={platform.placeholder}
+        onChange={() => setError(null)}
         onBlur={handleBlur}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

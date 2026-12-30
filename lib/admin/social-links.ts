@@ -89,7 +89,7 @@ export function normalizeSocialLink(platform: SocialPlatform, input: string): So
 
   if (value.startsWith("@")) {
     const handle = value.slice(1);
-    return platform.handleUrl && /^[A-Za-z0-9._]+$/.test(handle)
+    return platform.handleUrl && /^(?=.*[A-Za-z0-9])[A-Za-z0-9._]+$/.test(handle)
       ? { url: platform.handleUrl(handle) }
       : { error };
   }
