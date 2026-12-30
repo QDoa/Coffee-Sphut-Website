@@ -83,3 +83,14 @@ They also cover wrong/blank café codes, cross-chain redemption, and retries.
 Separate database sessions are needed to exercise concurrent writes under
 contention. The TypeScript tests exercise the real server actions and Supabase
 client with mocked HTTP responses, including database failures and missing RPCs.
+
+# Partner portal
+
+The `20261230*` migrations add the partner portal's tables. See
+`docs/partner-portal/erd.md` for the model, `docs/partner-portal/rollout.md` for
+applying and rolling back, and `docs/database-conventions.md` before adding a
+table. Run the access-rule tests the same way as the loyalty tests:
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/partner-portal.sql
+```
