@@ -47,4 +47,4 @@ Updated 31 December 2026. These were in production but not in this repository, w
 - `20261229062611_add_merge_guest_data_rpc`, copied from the mobile repository. Keep the two copies the same
 - `20261231070000_create_app_config_table`, new. The table was made by hand in production; where it already exists, the file only narrows the default grants and changes no value
 
-`20261025000000_repair_cafe_id_sequence` still isn't recorded as applied in production. The sequence is healthy there (162, matching the highest id), so mark it as applied before the first push: `supabase migration repair --status applied 20261025000000`.
+`20261025000000_repair_cafe_id_sequence` still isn't recorded as applied in production. The sequence is healthy there (162, matching the highest id), so mark it as applied before the first push: `supabase migration repair --linked --status applied 20261025000000`.
