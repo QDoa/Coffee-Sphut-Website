@@ -26,7 +26,7 @@ Within 15 minutes of any of these after the change:
 
 | Situation | Do this |
 | --- | --- |
-| Partners see something they shouldn't | Run `rollbacks/20261230100500_partner_v1_rls.sql`. It closes the partner tables to clients and deletes nothing. For report functions, also run `…100700…` |
+| Partners see something they shouldn't | Run `rollbacks/20261230100500_partner_v1_rls.sql`. It closes the partner tables to clients and deletes nothing. For the report and name functions, also run `…100700…` |
 | Redeeming is broken | Run `rollbacks/20261230100400_rewards_redeemed_store.sql` on its own |
 | Undo everything | `rollbacks/partner_v1_backfill.sql`, then the numbered files **newest first** |
 
