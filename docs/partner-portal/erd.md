@@ -315,7 +315,7 @@ Kept in the browser, not the database: dismissing an overview notice. The admin 
 
 **Reports.** `partner_reward_summary` and `partner_cafe_saves` return counts only, in Lagos time. Redemptions with no recorded café appear only in an owner's whole-chain total. `partner_first_redemptions` gives the date of each café's first one.
 
-**Names.** `partner_people` turns the ids partners can see into names: the team, and whoever sent or withdrew an edit or sent an invitation. Owners and staff also get current members' emails. Managers get only their own. Partners see a reviewer as "Coffee Sphut".
+**Names.** `partner_people` turns the ids partners can see into names: the team, and whoever sent or withdrew an edit, ticked a setup step or sent an invitation. Owners and staff also get current members' emails. Managers get only their own. Partners see a reviewer as "Coffee Sphut".
 
 **Features.** Staff change `partners.features` only through `set_partner_feature(partner, feature, on, reason)`. The reason goes in the change log. A new feature name has to be added to that function and to the check on `partners.features`.
 

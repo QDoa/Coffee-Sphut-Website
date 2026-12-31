@@ -419,6 +419,13 @@ BEGIN
   PERFORM pg_temp.expect('staff2', format('SELECT 1 FROM partner_people(%L) WHERE name = ''Name staff''', p), 'rows:1', 'but are to staff');
   DELETE FROM public.partner_members WHERE id = pg_temp.id('m_a_manager')::uuid;
   PERFORM pg_temp.expect('a_owner', format('SELECT 1 FROM partner_people(%L) WHERE name = ''Tunde Bello'' AND email IS NULL AND NOT is_member', pg_temp.id('partner_a')), 'rows:1', 'a former manager keeps a name in the history');
+  -- So does whoever ticked a setup step, for people who can open that café.
+  PERFORM set_config('request.jwt.claim.sub', pg_temp.id('app_user'), true);
+  INSERT INTO public.partner_cafe_setup (cafe_id, details_checked_at) VALUES (pg_temp.id('a2')::bigint, now())
+  ON CONFLICT (cafe_id) DO UPDATE SET details_checked_at = clock_timestamp();
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM pg_temp.expect('a_owner', format('SELECT 1 FROM partner_people(%L) WHERE name = ''Name app_user'' AND email IS NULL AND NOT is_member', pg_temp.id('partner_a')), 'rows:1', 'whoever ticked a setup step keeps a name');
+  PERFORM pg_temp.expect('a_nocafe', format('SELECT 1 FROM partner_people(%L) WHERE name = ''Name app_user''', pg_temp.id('partner_a')), 'rows:0', 'but not for a manager without that café');
   WITH m AS (INSERT INTO public.partner_members (partner_id, user_id, role) VALUES (pg_temp.id('partner_a')::uuid, pg_temp.id('a_manager')::uuid, 'manager') RETURNING id)
   INSERT INTO public.partner_member_cafes SELECT id, pg_temp.id('a1')::bigint FROM m;
 
@@ -464,15 +471,40 @@ END;
 $$;
 -- Claiming one café of a real chain needs the whole-chain confirmation.
 DO $$
-DECLARE v_chain uuid; v_cafe bigint; v_claim uuid;
+DECLARE v_chain uuid; v_cafe bigint; v_cafe2 bigint; v_claim uuid; v_claim2 uuid; v_partner uuid;
+  approve constant text := 'SELECT approve_cafe_claim(%L, %L, true, true)';
 BEGIN
   INSERT INTO public."Chains" (name) VALUES ('chain_c') RETURNING id INTO v_chain;
   INSERT INTO public."Cafe" (name, chain_id) VALUES ('c1', v_chain) RETURNING id INTO v_cafe;
-  INSERT INTO public."Cafe" (name, chain_id) VALUES ('c2', v_chain);
+  INSERT INTO public."Cafe" (name, chain_id) VALUES ('c2', v_chain) RETURNING id INTO v_cafe2;
   INSERT INTO public.cafe_claims (cafe_id, claimant_name, claimant_email, claimant_phone, claimant_role, contact_match, ip_hash)
   VALUES (v_cafe, 'n', 'c@test.example', '08030000000', 'owner', 'none', 'c') RETURNING id INTO v_claim;
   PERFORM pg_temp.expect('staff', format('SELECT approve_cafe_claim(%L, %L, true)', v_claim, repeat('e', 64)), 'error:22023:chain_confirmation_required', 'chain confirmation');
   PERFORM pg_temp.expect('staff', format('SELECT approve_cafe_claim(%L, %L, true, true)', v_claim, repeat('e', 64)), 'rows:1', 'approved for the chain');
+
+  -- One owner per chain: a claim on its other café can't bring in a second one.
+  INSERT INTO public.cafe_claims (cafe_id, claimant_name, claimant_email, claimant_phone, claimant_role, contact_match, ip_hash)
+  VALUES (v_cafe2, 'n', 'd@test.example', '08030000000', 'owner', 'none', 'd') RETURNING id INTO v_claim2;
+  PERFORM pg_temp.expect('staff', format(approve, v_claim2, repeat('d', 64)), 'error:22023:cafe_already_claimed', 'someone else is already invited');
+  PERFORM pg_temp.ok((SELECT status = 'pending' FROM public.cafe_claims WHERE id = v_claim2), 'the refused claim stays open');
+  UPDATE public.cafe_claims SET claimant_email = 'c@test.example' WHERE id = v_claim2;
+  PERFORM pg_temp.expect('staff', format(approve, v_claim2, repeat('d', 64)), 'rows:1', 'the same person may claim both cafés');
+  SELECT id INTO v_partner FROM public.partners WHERE chain_id = v_chain;
+  PERFORM pg_temp.ok((SELECT count(*) = 1 FROM public.partner_invitations WHERE partner_id = v_partner), 'with one invitation');
+  UPDATE public.cafe_claims SET status = 'pending', claimant_email = 'd@test.example' WHERE id = v_claim2;
+  UPDATE public.partner_invitations SET expires_at = now() WHERE partner_id = v_partner;
+  PERFORM pg_temp.expect('staff', format(approve, v_claim2, repeat('c', 64)), 'rows:1', 'an expired invitation holds nobody up');
+
+  -- Claims sent before the owner joined, and one by a current manager.
+  UPDATE public.cafe_claims SET status = 'pending' WHERE id = v_claim2;
+  INSERT INTO public.partner_members (partner_id, user_id, role) VALUES (v_partner, pg_temp.id('app_user')::uuid, 'manager');
+  UPDATE public.cafe_claims SET claimant_email = 'app_user@test.example' WHERE id = v_claim2;
+  DELETE FROM public.partner_invitations WHERE partner_id = v_partner;
+  PERFORM pg_temp.expect('staff', format(approve, v_claim2, repeat('b', 64)), 'error:22023:already_member', 'an invitation they could never accept is not sent');
+  UPDATE public.partner_members SET role = 'owner' WHERE partner_id = v_partner;
+  UPDATE public.cafe_claims SET claimant_email = 'd@test.example' WHERE id = v_claim2;
+  PERFORM pg_temp.expect('staff', format(approve, v_claim2, repeat('b', 64)), 'error:22023:cafe_already_claimed', 'the chain has an owner by now');
+  PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM public.partner_invitations WHERE partner_id = v_partner), 'and no invitation is left behind');
 END;
 $$;
 

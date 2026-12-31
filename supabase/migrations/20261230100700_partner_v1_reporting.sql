@@ -94,7 +94,7 @@ RETURNS text LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
 $$;
 
 -- Names behind the ids partners can see: the team, whoever sent or withdrew an
--- edit, and whoever sent an invitation. Emails are for owners and staff (and your
+-- edit, ticked a setup step or sent an invitation. Emails are for owners and staff (and your
 -- own), and only for current members. Reviewers show as "Coffee Sphut".
 CREATE OR REPLACE FUNCTION public.partner_people(p_partner_id uuid)
 RETURNS TABLE (user_id uuid, name text, email text, is_member boolean)
@@ -115,6 +115,13 @@ BEGIN
     FROM public.cafe_change_requests r
     CROSS JOIN LATERAL (VALUES (r.submitted_by), (r.withdrawn_by)) AS person (id)
     WHERE r.partner_id = p_partner_id AND (v_staff OR public.can_access_cafe(r.cafe_id))
+    UNION ALL
+    SELECT person.id, false
+    FROM public.partner_cafe_setup s
+    JOIN public."Cafe" c ON c.id = s.cafe_id
+    JOIN public.partners p ON p.chain_id = c.chain_id
+    CROSS JOIN LATERAL (VALUES (s.details_checked_by), (s.counter_card_placed_by)) AS person (id)
+    WHERE p.id = p_partner_id AND (v_staff OR public.can_access_cafe(s.cafe_id))
     UNION ALL
     SELECT i.invited_by, false FROM public.partner_invitations i WHERE i.partner_id = p_partner_id
   ), people AS (

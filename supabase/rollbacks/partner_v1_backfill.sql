@@ -8,7 +8,7 @@ DELETE FROM public.partners p WHERE NOT EXISTS (SELECT 1 FROM public.partner_mem
 
 CREATE TEMP TABLE undo ON COMMIT DROP AS
 SELECT c.id AS cafe_id, (l.old_data ->> 'chain_id')::uuid AS old_chain, c.chain_id AS new_chain
-FROM public."AdminAuditLog" l JOIN public."Cafe" c ON c.id = l.record_id::bigint
+FROM public."AdminAuditLog" l JOIN public."Cafe" c ON c.id::text = l.record_id  -- other actions store uuids here
 WHERE l.action = 'partner_backfill.chain'
   AND c.chain_id = (l.new_data ->> 'chain_id')::uuid
   AND NOT EXISTS (SELECT 1 FROM public.partners p WHERE p.chain_id = c.chain_id)

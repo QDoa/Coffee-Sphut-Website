@@ -41,9 +41,11 @@ BEGIN
     UNION ALL
     SELECT name || ': needs row-level security' FROM own WHERE relkind IN ('r', 'p') AND NOT relrowsecurity
     UNION ALL
-    -- TRUNCATE ignores RLS and only ever comes from the default grants.
+    -- TRUNCATE ignores RLS and only ever comes from the default grants. app_config
+    -- keeps its old shape, but its migration does revoke them.
     SELECT t.name || ': default grants to ' || r.name || ' were not revoked'
-    FROM new_tables t CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r (name)
+    FROM (SELECT oid, name FROM new_tables UNION ALL SELECT oid, name FROM own WHERE name = 'app_config') t
+    CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r (name)
     WHERE has_table_privilege(r.name, t.oid, 'TRUNCATE')
     UNION ALL
     SELECT name || ': views need security_invoker = true' FROM own

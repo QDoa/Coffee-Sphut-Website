@@ -130,7 +130,8 @@ END;
 $$;
 
 -- Approve: creates the partner if needed and an owner invitation. The caller
--- generates the token, passes only its sha256 and emails the raw value.
+-- generates the token, passes only its sha256 and emails the raw value. A chain
+-- gets one owner this way; that owner, or staff, can invite others afterwards.
 CREATE OR REPLACE FUNCTION public.approve_cafe_claim(
   p_claim_id uuid, p_token_hash text,
   p_confirmed_by_call boolean DEFAULT false, p_speaks_for_chain boolean DEFAULT false
@@ -166,7 +167,29 @@ BEGIN
   INSERT INTO public.partners (chain_id, display_name)
   SELECT id, name FROM public."Chains" WHERE id = v_chain
   ON CONFLICT (chain_id) DO NOTHING;
-  SELECT id INTO STRICT v_partner FROM public.partners WHERE chain_id = v_chain;
+  -- The lock makes a second approval, or an owner accepting right now, wait its
+  -- turn, so the checks below can't both pass.
+  SELECT id INTO STRICT v_partner FROM public.partners WHERE chain_id = v_chain FOR UPDATE;
+
+  -- submit_cafe_claim checks this too, but a claim on another café of the chain
+  -- may have been sent before the owner joined.
+  IF EXISTS (SELECT 1 FROM public.partner_members WHERE partner_id = v_partner AND role = 'owner') THEN
+    RAISE EXCEPTION 'Someone already manages this café'
+      USING ERRCODE = '22023', HINT = 'cafe_already_claimed';
+  ELSIF EXISTS (
+    SELECT 1 FROM public.partner_invitations
+    WHERE partner_id = v_partner AND role = 'owner' AND email <> v_claim.claimant_email
+      AND accepted_at IS NULL AND expires_at > now()
+  ) THEN
+    RAISE EXCEPTION 'Another owner was already invited for this café'
+      USING ERRCODE = '22023', HINT = 'cafe_already_claimed';
+  ELSIF EXISTS (
+    SELECT 1 FROM public.partner_members m JOIN auth.users u ON u.id = m.user_id
+    WHERE m.partner_id = v_partner AND lower(u.email) = v_claim.claimant_email
+  ) THEN
+    RAISE EXCEPTION 'This person is already in the team; change their role instead'
+      USING ERRCODE = '22023', HINT = 'already_member';
+  END IF;
 
   DELETE FROM public.partner_invitations
   WHERE partner_id = v_partner AND email = v_claim.claimant_email AND accepted_at IS NULL;

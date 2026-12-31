@@ -1,6 +1,7 @@
 -- Settings the mobile app reads at startup (key -> value), such as ads_enabled.
 -- The table was made by hand in production, so this records it for every other
--- database. Where it already exists, nothing changes and no value is overwritten.
+-- database. Where it already exists, no value is overwritten; only the default
+-- grants are narrowed to what the policies below allow.
 -- No rollback: the table is older than this file and app 2.1 reads it.
 
 BEGIN;
@@ -11,6 +12,9 @@ CREATE TABLE IF NOT EXISTS public.app_config (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.app_config ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.app_config FROM anon, authenticated;
+GRANT SELECT ON TABLE public.app_config TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON TABLE public.app_config TO authenticated;  -- admins only, by policy
 
 DROP POLICY IF EXISTS "app_config readable by anyone" ON public.app_config;
 CREATE POLICY "app_config readable by anyone" ON public.app_config
