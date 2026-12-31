@@ -49,6 +49,7 @@ export type Database = {
           id: number
           new_data: Json | null
           old_data: Json | null
+          partner_id: string | null
           reason: string | null
           record_id: string
           table_name: string
@@ -63,6 +64,7 @@ export type Database = {
           id?: number
           new_data?: Json | null
           old_data?: Json | null
+          partner_id?: string | null
           reason?: string | null
           record_id: string
           table_name: string
@@ -77,6 +79,7 @@ export type Database = {
           id?: number
           new_data?: Json | null
           old_data?: Json | null
+          partner_id?: string | null
           reason?: string | null
           record_id?: string
           table_name?: string
@@ -241,6 +244,226 @@ export type Database = {
           },
         ]
       }
+      cafe_change_requests: {
+        Row: {
+          base_values: Json
+          cafe_id: number
+          changes: Json
+          created_at: string
+          decided_at: string | null
+          id: string
+          note: string | null
+          partner_id: string
+          reason: string | null
+          resolutions: Json
+          reviewer_id: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          withdrawn_by: string | null
+        }
+        Insert: {
+          base_values?: Json
+          cafe_id: number
+          changes?: Json
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          note?: string | null
+          partner_id: string
+          reason?: string | null
+          resolutions?: Json
+          reviewer_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          withdrawn_by?: string | null
+        }
+        Update: {
+          base_values?: Json
+          cafe_id?: number
+          changes?: Json
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          note?: string | null
+          partner_id?: string
+          reason?: string | null
+          resolutions?: Json
+          reviewer_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+          withdrawn_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cafe_change_requests_cafe_id_fkey"
+            columns: ["cafe_id"]
+            isOneToOne: false
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cafe_change_requests_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cafe_claim_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          claim_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          claim_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          claim_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cafe_claim_notes_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "cafe_claims"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cafe_claims: {
+        Row: {
+          cafe_id: number
+          claimant_email: string
+          claimant_name: string
+          claimant_phone: string
+          claimant_role: string
+          contact_match: string
+          created_at: string
+          decided_at: string | null
+          email_confirmed_at: string | null
+          id: string
+          ip_hash: string
+          note: string | null
+          reason: string | null
+          reviewer_id: string | null
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          cafe_id: number
+          claimant_email: string
+          claimant_name: string
+          claimant_phone: string
+          claimant_role: string
+          contact_match: string
+          created_at?: string
+          decided_at?: string | null
+          email_confirmed_at?: string | null
+          id?: string
+          ip_hash: string
+          note?: string | null
+          reason?: string | null
+          reviewer_id?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cafe_id?: number
+          claimant_email?: string
+          claimant_name?: string
+          claimant_phone?: string
+          claimant_role?: string
+          contact_match?: string
+          created_at?: string
+          decided_at?: string | null
+          email_confirmed_at?: string | null
+          id?: string
+          ip_hash?: string
+          note?: string | null
+          reason?: string | null
+          reviewer_id?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cafe_claims_cafe_id_fkey"
+            columns: ["cafe_id"]
+            isOneToOne: false
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cafe_drink_prices: {
+        Row: {
+          cafe_id: number
+          created_at: string
+          drink_type_id: string
+          id: string
+          observed_at: string
+          price_ngn: number
+          source: string
+          superseded_at: string | null
+        }
+        Insert: {
+          cafe_id: number
+          created_at?: string
+          drink_type_id: string
+          id?: string
+          observed_at?: string
+          price_ngn: number
+          source: string
+          superseded_at?: string | null
+        }
+        Update: {
+          cafe_id?: number
+          created_at?: string
+          drink_type_id?: string
+          id?: string
+          observed_at?: string
+          price_ngn?: number
+          source?: string
+          superseded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cafe_drink_prices_cafe_id_fkey"
+            columns: ["cafe_id"]
+            isOneToOne: false
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cafe_drink_prices_drink_type_id_fkey"
+            columns: ["drink_type_id"]
+            isOneToOne: false
+            referencedRelation: "drink_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       CafeImages: {
         Row: {
           cafe_id: number
@@ -336,20 +559,50 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_placeholder: boolean
           loyalty_threshold: number
           name: string
         }
         Insert: {
           created_at?: string
           id?: string
+          is_placeholder?: boolean
           loyalty_threshold?: number
           name: string
         }
         Update: {
           created_at?: string
           id?: string
+          is_placeholder?: boolean
           loyalty_threshold?: number
           name?: string
+        }
+        Relationships: []
+      }
+      drink_types: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -447,6 +700,209 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      partner_cafe_setup: {
+        Row: {
+          cafe_id: number
+          counter_card_placed_at: string | null
+          counter_card_placed_by: string | null
+          created_at: string
+          details_checked_at: string | null
+          details_checked_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          cafe_id: number
+          counter_card_placed_at?: string | null
+          counter_card_placed_by?: string | null
+          created_at?: string
+          details_checked_at?: string | null
+          details_checked_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cafe_id?: number
+          counter_card_placed_at?: string | null
+          counter_card_placed_by?: string | null
+          created_at?: string
+          details_checked_at?: string | null
+          details_checked_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_cafe_setup_cafe_id_fkey"
+            columns: ["cafe_id"]
+            isOneToOne: true
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          cafe_ids: number[]
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          partner_id: string
+          role: string
+          token_hash: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cafe_ids?: number[]
+          created_at?: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          partner_id: string
+          role: string
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          cafe_ids?: number[]
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          partner_id?: string
+          role?: string
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_invitations_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_member_cafes: {
+        Row: {
+          cafe_id: number
+          created_at: string
+          member_id: string
+        }
+        Insert: {
+          cafe_id: number
+          created_at?: string
+          member_id: string
+        }
+        Update: {
+          cafe_id?: number
+          created_at?: string
+          member_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_member_cafes_cafe_id_fkey"
+            columns: ["cafe_id"]
+            isOneToOne: false
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_member_cafes_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "partner_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partner_members: {
+        Row: {
+          created_at: string
+          email_review_decisions: boolean
+          email_team_updates: boolean
+          id: string
+          partner_id: string
+          role: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_review_decisions?: boolean
+          email_team_updates?: boolean
+          id?: string
+          partner_id: string
+          role: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_review_decisions?: boolean
+          email_team_updates?: boolean
+          id?: string
+          partner_id?: string
+          role?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_members_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partners: {
+        Row: {
+          chain_id: string
+          created_at: string
+          display_name: string
+          features: Json
+          founding_partner: boolean
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          chain_id: string
+          created_at?: string
+          display_name: string
+          features?: Json
+          founding_partner?: boolean
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          chain_id?: string
+          created_at?: string
+          display_name?: string
+          features?: Json
+          founding_partner?: boolean
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partners_chain_id_fkey"
+            columns: ["chain_id"]
+            isOneToOne: true
+            referencedRelation: "Chains"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       Post: {
         Row: {
@@ -609,7 +1065,8 @@ export type Database = {
           earned_store: number
           id: string
           issued_at: string
-          redeemed_at: string
+          redeemed_at: string | null
+          redeemed_store: number | null
           status: string
           user_id: string
           voided_at: string | null
@@ -619,7 +1076,8 @@ export type Database = {
           earned_store: number
           id?: string
           issued_at?: string
-          redeemed_at?: string
+          redeemed_at?: string | null
+          redeemed_store?: number | null
           status?: string
           user_id: string
           voided_at?: string | null
@@ -629,7 +1087,8 @@ export type Database = {
           earned_store?: number
           id?: string
           issued_at?: string
-          redeemed_at?: string
+          redeemed_at?: string | null
+          redeemed_store?: number | null
           status?: string
           user_id?: string
           voided_at?: string | null
@@ -645,6 +1104,13 @@ export type Database = {
           {
             foreignKeyName: "Rewards_earned_store_fkey"
             columns: ["earned_store"]
+            isOneToOne: false
+            referencedRelation: "Cafe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "Rewards_redeemed_store_fkey"
+            columns: ["redeemed_store"]
             isOneToOne: false
             referencedRelation: "Cafe"
             referencedColumns: ["id"]
@@ -773,6 +1239,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_partner_invitation: { Args: { p_token: string }; Returns: string }
+      add_reward_stamp: {
+        Args: { p_cafe_code: string; p_user_id: string }
+        Returns: string
+      }
       admin_adjust_punch_count: {
         Args: {
           p_chain_id: string
@@ -808,7 +1279,8 @@ export type Database = {
           earned_store: number
           id: string
           issued_at: string
-          redeemed_at: string
+          redeemed_at: string | null
+          redeemed_store: number | null
           status: string
           user_id: string
           voided_at: string | null
@@ -819,6 +1291,30 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      approve_cafe_change: {
+        Args: {
+          p_photos?: string[]
+          p_request_id: string
+          p_resolutions?: Json
+        }
+        Returns: undefined
+      }
+      approve_cafe_claim: {
+        Args: {
+          p_claim_id: string
+          p_confirmed_by_call?: boolean
+          p_speaks_for_chain?: boolean
+          p_token_hash: string
+        }
+        Returns: string
+      }
+      can_access_cafe: { Args: { p_cafe_id: number }; Returns: boolean }
+      can_access_staged_photo: { Args: { p_name: string }; Returns: boolean }
+      can_delete_staged_photo: { Args: { p_name: string }; Returns: boolean }
+      confirm_cafe_claim_email: {
+        Args: { p_claim_id: string }
+        Returns: boolean
       }
       get_closest_cafes: {
         Args: {
@@ -851,13 +1347,108 @@ export type Database = {
         }[]
       }
       is_admin: { Args: never; Returns: boolean }
+      is_partner_member: { Args: { p_partner_id: string }; Returns: boolean }
+      is_partner_owner: { Args: { p_partner_id: string }; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
       log_staff_login: { Args: { p_method: string }; Returns: undefined }
+      my_cafe_claims: {
+        Args: never
+        Returns: {
+          cafe_id: number
+          cafe_name: string
+          contact_match: string
+          created_at: string
+          decided_at: string
+          email_confirmed_at: string
+          id: string
+          reason: string
+          status: string
+        }[]
+      }
+      partner_cafe_saves: {
+        Args: { p_partner_id: string }
+        Returns: {
+          cafe_id: number
+          saves: number
+        }[]
+      }
+      partner_first_redemptions: {
+        Args: { p_partner_id: string }
+        Returns: {
+          cafe_id: number
+          first_redeemed_at: string
+        }[]
+      }
+      partner_people: {
+        Args: { p_partner_id: string }
+        Returns: {
+          email: string
+          is_member: boolean
+          name: string
+          user_id: string
+        }[]
+      }
+      partner_reward_summary: {
+        Args: {
+          p_cafe_id?: number
+          p_from: string
+          p_partner_id: string
+          p_to: string
+        }
+        Returns: Json
+      }
       redeem_reward: {
         Args: { p_cafe_code: string; p_reward_id: string }
         Returns: string
       }
+      reject_cafe_change: {
+        Args: { p_reason: string; p_request_id: string }
+        Returns: undefined
+      }
+      reject_cafe_claim: {
+        Args: { p_claim_id: string; p_reason: string }
+        Returns: undefined
+      }
+      set_partner_emails: {
+        Args: {
+          p_partner_id: string
+          p_review_decisions?: boolean
+          p_team_updates?: boolean
+        }
+        Returns: undefined
+      }
+      set_partner_feature: {
+        Args: {
+          p_feature: string
+          p_on: boolean
+          p_partner_id: string
+          p_reason: string
+        }
+        Returns: undefined
+      }
       staff_role: { Args: never; Returns: string }
+      submit_cafe_change: {
+        Args: { p_request_id: string; p_seen?: Json }
+        Returns: undefined
+      }
+      submit_cafe_claim: {
+        Args: {
+          p_cafe_id: number
+          p_email: string
+          p_ip_hash: string
+          p_name: string
+          p_note?: string
+          p_phone: string
+          p_role: string
+          p_source?: string
+        }
+        Returns: Json
+      }
+      withdraw_cafe_change: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
+      withdraw_cafe_claim: { Args: { p_claim_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
