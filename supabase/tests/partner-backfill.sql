@@ -17,10 +17,11 @@ BEGIN
   IF condition IS DISTINCT FROM true THEN RAISE EXCEPTION 'Partner backfill: %', message; END IF;
 END;
 $$;
--- The names in each chain, e.g. {Junior Cafe x2, Nosta Coffee x3}
+-- The names in each chain, e.g. {Junior Cafe x2, Nosta Coffee x3}. COLLATE "C" gives
+-- the same order whatever language the database sorts in.
 CREATE FUNCTION pg_temp.groups() RETURNS text LANGUAGE sql AS $$
-  SELECT string_agg(label, ', ' ORDER BY label) FROM (
-    SELECT min(c.name) || ' x' || count(*) AS label
+  SELECT string_agg(label, ', ' ORDER BY label COLLATE "C") FROM (
+    SELECT min(c.name COLLATE "C") || ' x' || count(*) AS label
     FROM public."Cafe" c JOIN public."Chains" ch ON ch.id = c.chain_id WHERE NOT ch.is_placeholder GROUP BY ch.id) x;
 $$;
 
