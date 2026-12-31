@@ -2,7 +2,7 @@
 
 Implements [PRD v1](PRD-v1.md). Migrations: `supabase/migrations/20261230*`. Access tests: `supabase/tests/partner-portal.sql`.
 
-Reviewed against the PRD and the [designs](designs/README.md) on 30 December 2026. Not applied to Dev or production yet.
+Reviewed against the PRD and the [designs](designs/README.md) on 30 December 2026. On Dev since that day; not in production yet.
 
 ## Diagram
 
@@ -286,7 +286,7 @@ Kept in the browser, not the database: dismissing an overview notice. The admin 
 | Who reads a partner's change log? | Admins and editors | Editors review claims and edits too. Decided 30 December 2026 |
 | Founding partner end date | None for now | Decided 30 December 2026. If that changes, add `founding_until date` |
 
-**Placeholder chains.** `Cafe.chain_id` can't be empty, so 116 of the 128 cafés sit in a chain called `TEMP` (30 December 2026). Owners see every café in their chain, so a partner on `TEMP` would open all 116 to one person. The database refuses a partner on a placeholder chain. The backfill gives each parked café its own chain (it still has to be changed to keep Nosta Coffee's three cafés together, and Junior Cafe's two), and approving a claim does the same for any café parked later.
+**Placeholder chains.** `Cafe.chain_id` can't be empty, so 116 of the 128 cafés sit in a chain called `TEMP` (30 December 2026). Owners see every café in their chain, so a partner on `TEMP` would open all 116 to one person. The database refuses a partner on a placeholder chain. The backfill gives each parked café its own chain, keeps Nosta Coffee's three cafés together and Junior Cafe's two (they are listed at the top of the script), and approving a claim does the same for any café parked later.
 
 ### Open questions
 

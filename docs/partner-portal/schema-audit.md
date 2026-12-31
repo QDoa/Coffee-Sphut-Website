@@ -17,7 +17,7 @@ None in production: no `partner_*` tables or functions, and none of the seven ol
 
 - **`TEMP` holds 116 cafés** (117 until Coffee and Co got its own chain on 30 December). None has a stamp code, stamps, rewards or cards, so splitting it is safe.
 - **69 cafés have no email or phone** (70 have no phone, 80 no email). Their claims always need a call (PRD O-5).
-- **Two chains inside `TEMP`, confirmed 30 December 2026:** Nosta Coffee (103, 113, 114) is one business and Junior Cafe (145, 161) is one business. Each needs one shared chain when `TEMP` is split, giving 113 new chains for the 116 cafés. The backfill script in this folder still separates them.
+- **Two chains inside `TEMP`, confirmed 30 December 2026:** Nosta Coffee (103, 113, 114) is one business and Junior Cafe (145, 161) is one business. Each needs one shared chain when `TEMP` is split, giving 113 new chains for the 116 cafés. The backfill script does this, and `supabase/tests/partner-backfill.sql` checks it.
 - **Captains Cafeteria's stamp threshold is 0 on purpose** (confirmed 30 December 2026). Don't "fix" it in a migration. It has no stamp code; if it gets one, stamping fails until the threshold is above 0.
 - 116 cafés have no opening hours. Crumbs & Brew Cafe (162) has no map location. No café is missing a chain, and no stamp codes are duplicated.
 - `redeemed_at` was filled in at issue time. Older redemptions may still carry their issue time; the real time is unknown.
