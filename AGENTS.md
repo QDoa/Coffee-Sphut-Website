@@ -28,6 +28,8 @@ pnpm exec tsc --noEmit --incremental false  # Type-check without updating build 
 
 **Note:** No dedicated test script is configured. Café image cleanup uses Node's built-in test runner with the existing `tsx` dependency: `pnpm exec tsx --test lib/admin/cafe-images.test.ts`. Use `.test.ts` / `.test.tsx` for additional tests.
 
+CI (`.github/workflows/ci.yml`) runs on every pull request: type-check, every `lib/**/*.test.ts`, and the database checks in `supabase/README.md` ("Run everything"). It does not run lint yet.
+
 ---
 
 ## Known Issues & Setup Quirks

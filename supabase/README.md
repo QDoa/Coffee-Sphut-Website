@@ -29,7 +29,8 @@ than directly through the Supabase RPC API. Both new RPCs support anonymous
 callers because public QR forms do not carry a Supabase user session. They
 validate the café code inside the database; redemption also verifies the chain
 and issued status, records the redemption time, and rejects duplicate requests.
-The existing table RLS policies remain in place. Previously the redemption page
+Since `20261231104000_write_rewards_through_functions.sql`, these functions are the
+only way for clients to write stamps and rewards. Previously the redemption page
 attempted an anonymous table update, which its authenticated-only update policy
 blocked before the trigger could run.
 
@@ -75,11 +76,48 @@ database owner so fixtures and client-role checks can be created. Fixtures and
 helpers are rolled back; PostgreSQL identity sequences can still advance.
 Checks cover threshold issuance, shared chain progress, café overrides,
 user/chain isolation, null counters, redemption retries, admin voiding and its
-audit trail, invalid-threshold rollback, duplicate-card rejection, and trigger
-execution through the existing `anon`/`authenticated` table policies. The RPC
-checks reproduce the blocked direct anonymous redemption and confirm that the
+audit trail, invalid-threshold rollback, duplicate-card rejection, and that
+clients can't write to the tables themselves. The RPC checks confirm that the
 anonymous stamp and redemption RPCs reach their respective trigger handlers.
 They also cover wrong/blank café codes, cross-chain redemption, and retries.
 Separate database sessions are needed to exercise concurrent writes under
 contention. The TypeScript tests exercise the real server actions and Supabase
 client with mocked HTTP responses, including database failures and missing RPCs.
+
+# Partner portal
+
+The `20261230*` migrations add the partner portal's tables. See
+`docs/partner-portal/erd.md` for the model, `docs/partner-portal/rollout.md` for
+applying and rolling back, and `docs/database-conventions.md` before adding a
+table. Run the access-rule tests the same way as the loyalty tests:
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/partner-portal.sql
+```
+
+# Conventions and app compatibility
+
+Run these after any migration. The first fails if a new table or function breaks
+the conventions; the second fails if something installed app versions use is gone,
+renamed, or closed to them.
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/database-conventions.sql
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/app-compatibility.sql
+```
+
+# Run everything
+
+CI (`.github/workflows/ci.yml`) runs this on every pull request. To do the same
+locally, with Docker running:
+
+```sh
+supabase start
+supabase db reset
+supabase/scripts/test-database.sh
+supabase/scripts/check-types.sh
+```
+
+`test-database.sh` runs every file in `supabase/tests/`, rolls back and reapplies
+the migrations that have a rollback, then runs the tests again. It only accepts a
+database on this machine, and stops before the rollbacks if it finds any cafés.

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  database:
+    name: Database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+      # On a new machine this applies every migration from zero, like `supabase db reset`.
+      - name: Apply all migrations to an empty database
+        run: supabase db start
+      - name: Check that every migration was applied
+        run: |
+          applied=$(psql "$LOCAL_DATABASE_URL" -XAtc 'SELECT count(*) FROM supabase_migrations.schema_migrations')
+          files=$(ls supabase/migrations/*.sql | wc -l)
+          echo "$applied of $files migrations applied"
+          test "$applied" -eq "$files"
+      - name: Run the database tests
+        run: supabase/scripts/test-database.sh
+      - name: Check that types/database.ts is up to date
+        run: supabase/scripts/check-types.sh
+    env:
+      LOCAL_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6 # version comes from package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Type-check
+        run: pnpm exec tsc --noEmit --incremental false
+      - name: Unit tests
+        run: find lib -name '*.test.ts' -print0 | xargs -0 pnpm exec tsx --test
+      # Lint is left out until the existing errors are fixed (see AGENTS.md).
