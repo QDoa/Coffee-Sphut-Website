@@ -41,9 +41,10 @@ None in production: no `partner_*` tables or functions, and none of the seven ol
 
 ## Migration history
 
-Production has two migrations that aren't in this repository, so `supabase db push` will refuse to run until they are:
+Updated 31 December 2026. These were in production but not in this repository, which made `supabase db push` refuse to run. They are now:
 
-- `20261128065149_create_push_tokens_table`: from the mobile task "Move the push permission request out of startup" (mobile PR #24). The SQL file was never committed, but the full text is in production's `supabase_migrations.schema_migrations`
-- `20261229062611_add_merge_guest_data_rpc` (in the mobile repository)
+- `20261128065149_create_push_tokens_table`, copied from production's `supabase_migrations.schema_migrations`
+- `20261229062611_add_merge_guest_data_rpc`, copied from the mobile repository. Keep the two copies the same
+- `20261231070000_create_app_config_table`, new. The table was made by hand in production; the file changes nothing where it already exists
 
-`20261025000000_repair_cafe_id_sequence` isn't recorded as applied in production. The sequence is healthy there (162, matching the highest id), so it can be marked as applied. `app_config` exists in production with no migration at all.
+`20261025000000_repair_cafe_id_sequence` still isn't recorded as applied in production. The sequence is healthy there (162, matching the highest id), so mark it as applied before the first push: `supabase migration repair --status applied 20261025000000`.
