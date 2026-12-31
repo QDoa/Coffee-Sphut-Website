@@ -94,3 +94,14 @@ table. Run the access-rule tests the same way as the loyalty tests:
 ```sh
 psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/partner-portal.sql
 ```
+
+# Conventions and app compatibility
+
+Run these after any migration. The first fails if a new table or function breaks
+the conventions; the second fails if something installed app versions use is gone,
+renamed, or closed to them.
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/database-conventions.sql
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/app-compatibility.sql
+```

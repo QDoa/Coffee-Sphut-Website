@@ -4,6 +4,9 @@
 -- Plain PostgreSQL assertions; all fixtures and helpers are rolled back.
 BEGIN;
 SET LOCAL row_security = on;
+-- Supabase blocks every direct delete from storage. Lift that here, so the storage
+-- checks below test our own policies.
+SET LOCAL storage.allow_delete_query = 'true';
 
 CREATE FUNCTION pg_temp.ok(condition boolean, message text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN

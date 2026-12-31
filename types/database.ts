@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -15,10 +20,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      add_reward_stamp: {
-        Args: { p_cafe_code: string; p_user_id: string }
-        Returns: string
-      }
       graphql: {
         Args: {
           extensions?: Json
@@ -54,6 +55,7 @@ export type Database = {
           record_id: string
           table_name: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
@@ -93,6 +95,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -107,6 +110,25 @@ export type Database = {
         }
         Relationships: []
       }
+      app_config: {
+        Row: {
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       Author: {
         Row: {
           bio: Json | null
@@ -118,6 +140,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio?: Json | null
           created_at?: string
@@ -146,6 +169,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id?: string
@@ -184,6 +208,7 @@ export type Database = {
           social_media: Json | null
           time_open: Json | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amenities?: string[] | null
@@ -191,7 +216,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           email?: string | null
-          fts_vectors?: unknown
+          fts_vectors?: never
           id?: number
           image_url?: string | null
           is_active?: boolean | null
@@ -216,7 +241,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           email?: string | null
-          fts_vectors?: unknown
+          fts_vectors?: never
           id?: number
           image_url?: string | null
           is_active?: boolean | null
@@ -246,16 +271,16 @@ export type Database = {
       }
       cafe_change_requests: {
         Row: {
-          base_values: Json
+          base_values: NonNullable<Json>
           cafe_id: number
-          changes: Json
+          changes: NonNullable<Json>
           created_at: string
           decided_at: string | null
           id: string
           note: string | null
           partner_id: string
           reason: string | null
-          resolutions: Json
+          resolutions: NonNullable<Json>
           reviewer_id: string | null
           status: string
           submitted_at: string | null
@@ -263,17 +288,18 @@ export type Database = {
           updated_at: string
           withdrawn_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          base_values?: Json
+          base_values?: NonNullable<Json>
           cafe_id: number
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           id?: string
           note?: string | null
           partner_id: string
           reason?: string | null
-          resolutions?: Json
+          resolutions?: NonNullable<Json>
           reviewer_id?: string | null
           status?: string
           submitted_at?: string | null
@@ -282,16 +308,16 @@ export type Database = {
           withdrawn_by?: string | null
         }
         Update: {
-          base_values?: Json
+          base_values?: NonNullable<Json>
           cafe_id?: number
-          changes?: Json
+          changes?: NonNullable<Json>
           created_at?: string
           decided_at?: string | null
           id?: string
           note?: string | null
           partner_id?: string
           reason?: string | null
-          resolutions?: Json
+          resolutions?: NonNullable<Json>
           reviewer_id?: string | null
           status?: string
           submitted_at?: string | null
@@ -324,6 +350,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -368,6 +395,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           claimant_email: string
@@ -427,6 +455,7 @@ export type Database = {
           source: string
           superseded_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           created_at?: string
@@ -470,6 +499,7 @@ export type Database = {
           created_at: string
           images_url: string[] | null
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           created_at?: string
@@ -500,6 +530,7 @@ export type Database = {
           name: string
           price: number
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           created_at?: string
@@ -537,6 +568,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -563,6 +595,7 @@ export type Database = {
           loyalty_threshold: number
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -588,6 +621,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -623,6 +657,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cafe_id?: number | null
@@ -665,6 +700,25 @@ export type Database = {
           },
         ]
       }
+      guest_merge_claims: {
+        Row: {
+          created_at: string
+          guest_user_id: string
+          secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          guest_user_id: string
+          secret?: string
+        }
+        Update: {
+          created_at?: string
+          guest_user_id?: string
+          secret?: string
+        }
+        Relationships: []
+      }
       OnboardingQuestion: {
         Row: {
           active: boolean
@@ -677,6 +731,7 @@ export type Database = {
           sanity_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -711,6 +766,7 @@ export type Database = {
           details_checked_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           counter_card_placed_at?: string | null
@@ -754,6 +810,7 @@ export type Database = {
           token_hash: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -798,6 +855,7 @@ export type Database = {
           created_at: string
           member_id: string
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           created_at?: string
@@ -836,6 +894,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_review_decisions?: boolean
@@ -871,16 +930,17 @@ export type Database = {
           chain_id: string
           created_at: string
           display_name: string
-          features: Json
+          features: NonNullable<Json>
           founding_partner: boolean
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chain_id: string
           created_at?: string
           display_name: string
-          features?: Json
+          features?: NonNullable<Json>
           founding_partner?: boolean
           id?: string
           updated_at?: string
@@ -889,7 +949,7 @@ export type Database = {
           chain_id?: string
           created_at?: string
           display_name?: string
-          features?: Json
+          features?: NonNullable<Json>
           founding_partner?: boolean
           id?: string
           updated_at?: string
@@ -918,6 +978,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body?: string | null
@@ -960,6 +1021,7 @@ export type Database = {
           created_at: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -994,6 +1056,7 @@ export type Database = {
           onboarding_completed: boolean
           onboarding_responses: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -1008,6 +1071,37 @@ export type Database = {
         }
         Relationships: []
       }
+      push_tokens: {
+        Row: {
+          app_version: string
+          created_at: string
+          id: string
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          app_version: string
+          created_at?: string
+          id?: string
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          app_version?: string
+          created_at?: string
+          id?: string
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       Recipe: {
         Row: {
           cook_time_minutes: number | null
@@ -1016,8 +1110,8 @@ export type Database = {
           difficulty: string | null
           id: string
           image_url: string | null
-          ingredients: Json
-          instructions: Json
+          ingredients: NonNullable<Json>
+          instructions: NonNullable<Json>
           prep_time_minutes: number | null
           published_at: string | null
           servings: number | null
@@ -1025,6 +1119,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cook_time_minutes?: number | null
           created_at?: string
@@ -1032,8 +1127,8 @@ export type Database = {
           difficulty?: string | null
           id?: string
           image_url?: string | null
-          ingredients?: Json
-          instructions?: Json
+          ingredients?: NonNullable<Json>
+          instructions?: NonNullable<Json>
           prep_time_minutes?: number | null
           published_at?: string | null
           servings?: number | null
@@ -1048,8 +1143,8 @@ export type Database = {
           difficulty?: string | null
           id?: string
           image_url?: string | null
-          ingredients?: Json
-          instructions?: Json
+          ingredients?: NonNullable<Json>
+          instructions?: NonNullable<Json>
           prep_time_minutes?: number | null
           published_at?: string | null
           servings?: number | null
@@ -1071,6 +1166,7 @@ export type Database = {
           user_id: string
           voided_at: string | null
         }
+        ComputedFields: never
         Insert: {
           chain_id: string
           earned_store: number
@@ -1124,6 +1220,7 @@ export type Database = {
           store_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1152,6 +1249,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cafe_id: number
           created_at?: string
@@ -1183,6 +1281,7 @@ export type Database = {
           updated_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chain_id: string
           created_at?: string
@@ -1220,6 +1319,7 @@ export type Database = {
           id: number
           resend_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -1316,6 +1416,10 @@ export type Database = {
         Args: { p_claim_id: string }
         Returns: boolean
       }
+      create_guest_merge_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_closest_cafes: {
         Args: {
           amenity_ids?: string[]
@@ -1346,13 +1450,17 @@ export type Database = {
           time_open: Json
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_partner_member: { Args: { p_partner_id: string }; Returns: boolean }
       is_partner_owner: { Args: { p_partner_id: string }; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       log_staff_login: { Args: { p_method: string }; Returns: undefined }
+      merge_guest_data: {
+        Args: { merge_secret: string; old_user_id: string }
+        Returns: Json
+      }
       my_cafe_claims: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cafe_id: number
           cafe_name: string
@@ -1426,7 +1534,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      staff_role: { Args: never; Returns: string }
+      staff_role: { Args: Record<PropertyKey, never>; Returns: string }
       submit_cafe_change: {
         Args: { p_request_id: string; p_seen?: Json }
         Returns: undefined
@@ -1584,4 +1692,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-
