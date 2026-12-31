@@ -29,7 +29,8 @@ than directly through the Supabase RPC API. Both new RPCs support anonymous
 callers because public QR forms do not carry a Supabase user session. They
 validate the café code inside the database; redemption also verifies the chain
 and issued status, records the redemption time, and rejects duplicate requests.
-The existing table RLS policies remain in place. Previously the redemption page
+Since `20261231104000_write_rewards_through_functions.sql`, these functions are the
+only way for clients to write stamps and rewards. Previously the redemption page
 attempted an anonymous table update, which its authenticated-only update policy
 blocked before the trigger could run.
 
@@ -75,9 +76,8 @@ database owner so fixtures and client-role checks can be created. Fixtures and
 helpers are rolled back; PostgreSQL identity sequences can still advance.
 Checks cover threshold issuance, shared chain progress, café overrides,
 user/chain isolation, null counters, redemption retries, admin voiding and its
-audit trail, invalid-threshold rollback, duplicate-card rejection, and trigger
-execution through the existing `anon`/`authenticated` table policies. The RPC
-checks reproduce the blocked direct anonymous redemption and confirm that the
+audit trail, invalid-threshold rollback, duplicate-card rejection, and that
+clients can't write to the tables themselves. The RPC checks confirm that the
 anonymous stamp and redemption RPCs reach their respective trigger handlers.
 They also cover wrong/blank café codes, cross-chain redemption, and retries.
 Separate database sessions are needed to exercise concurrent writes under

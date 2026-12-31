@@ -12,9 +12,24 @@ BEGIN
   END IF;
 END;
 $$;
+-- Clients write stamps and rewards through functions, never to the tables.
+CREATE FUNCTION pg_temp.assert_refused(p_role text, p_sql text)
+RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE format('SET LOCAL ROLE %I', p_role);
+    EXECUTE p_sql;
+  EXCEPTION WHEN insufficient_privilege THEN
+    RETURN;  -- also puts the role back
+  END;
+  RESET ROLE;
+  RAISE EXCEPTION 'Loyalty regression: % could run: %', p_role, p_sql;
+END;
+$$;
 
 DO $$
 DECLARE
+  v_role text;
   v_user uuid := gen_random_uuid();
   v_other_user uuid := gen_random_uuid();
   v_chain uuid := gen_random_uuid();
@@ -38,14 +53,11 @@ BEGIN
   INSERT INTO public."Cafe" (name, chain_id, loyalty_threshold_override)
   VALUES ('Loyalty regression override', v_other_chain, 1) RETURNING id INTO v_other_cafe;
 
-  -- Exercise the existing public stamp-insertion policy and SECURITY DEFINER.
-  SET LOCAL ROLE anon;
   INSERT INTO public."RewardTransaction" (user_id, store_id) VALUES (v_user, v_cafe);
-  RESET ROLE;
   SELECT * INTO STRICT v_card FROM public."UserChainLoyalty"
   WHERE user_id = v_user AND chain_id = v_chain;
   PERFORM pg_temp.assert_true(v_card.punch_count = 1 AND v_card.reward_count = 0,
-    'first visit creates a card and awards one stamp under RLS');
+    'first visit creates a card and awards one stamp');
   PERFORM pg_temp.assert_true(NOT EXISTS (SELECT 1 FROM public."Rewards" WHERE user_id = v_user),
     'no reward before threshold');
 
@@ -64,11 +76,18 @@ BEGIN
   UPDATE public."Rewards" SET issued_at = issued_at WHERE id = v_reward;
   PERFORM pg_temp.assert_true((SELECT reward_count = 1 FROM public."UserChainLoyalty" WHERE id = v_card.id),
     'issued-to-issued update leaves balance unchanged');
-  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claim.sub', v_user::text, true);
+  FOREACH v_role IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+    PERFORM pg_temp.assert_refused(v_role, format('INSERT INTO public."RewardTransaction" (user_id, store_id) VALUES (%L, %s)', v_user, v_cafe));
+    PERFORM pg_temp.assert_refused(v_role, format('DELETE FROM public."RewardTransaction" WHERE user_id = %L', v_user));
+    PERFORM pg_temp.assert_refused(v_role, format('INSERT INTO public."Rewards" (user_id, chain_id, earned_store) VALUES (%L, %L, %s)', v_user, v_chain, v_cafe));
+    PERFORM pg_temp.assert_refused(v_role, format('UPDATE public."Rewards" SET status = ''redeemed'' WHERE id = %L', v_reward));
+    PERFORM pg_temp.assert_refused(v_role, format('DELETE FROM public."Rewards" WHERE id = %L', v_reward));
+  END LOOP;
+  PERFORM set_config('request.jwt.claim.sub', '', true);
   UPDATE public."Rewards" SET status = 'redeemed' WHERE id = v_reward;
-  RESET ROLE;
   PERFORM pg_temp.assert_true((SELECT reward_count = 0 FROM public."UserChainLoyalty" WHERE id = v_card.id),
-    'redemption consumes one credit under RLS');
+    'redemption consumes one credit');
   UPDATE public."UserChainLoyalty" SET reward_count = 2 WHERE id = v_card.id;
   UPDATE public."Rewards" SET status = 'redeemed' WHERE id = v_reward;
   UPDATE public."Rewards" SET status = 'voided' WHERE id = v_reward;
@@ -196,12 +215,6 @@ BEGIN
   PERFORM public.add_reward_stamp(v_user, v_code);
   RESET ROLE;
   SELECT id INTO STRICT v_reward FROM public."Rewards" WHERE user_id = v_user AND status = 'issued';
-  -- Prove the original direct anonymous update cannot trigger redemption.
-  SET LOCAL ROLE anon;
-  UPDATE public."Rewards" SET status = 'redeemed' WHERE id = v_reward;
-  RESET ROLE;
-  PERFORM pg_temp.assert_true((SELECT status = 'issued' FROM public."Rewards" WHERE id = v_reward),
-    'original anonymous direct update is blocked by RLS');
 
   FOR v_invalid_code IN SELECT unnest(ARRAY[NULL, '', ' ', gen_random_uuid()::text]) LOOP
     BEGIN
