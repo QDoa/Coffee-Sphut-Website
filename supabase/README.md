@@ -105,3 +105,18 @@ renamed, or closed to them.
 psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/database-conventions.sql
 psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/app-compatibility.sql
 ```
+
+# Run everything
+
+With Docker running:
+
+```sh
+supabase start
+supabase db reset
+supabase/scripts/test-database.sh
+supabase/scripts/check-types.sh
+```
+
+`test-database.sh` runs every file in `supabase/tests/`, rolls back and reapplies
+the migrations that have a rollback, then runs the tests again. It only accepts a
+database on this machine, and stops before the rollbacks if it finds any cafés.
