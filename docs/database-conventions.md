@@ -2,7 +2,7 @@
 
 For everything created from December 2026 on, by the website or the mobile app: they share one database. Older tables keep their names.
 
-`supabase/tests/database-conventions.sql` checks most of these rules, and `supabase/tests/app-compatibility.sql` checks that installed apps still work. Run both after any migration. When the app or site starts using something new, add it to `app-compatibility.sql`.
+`supabase/tests/database-conventions.sql` checks most of these rules, and `supabase/tests/app-compatibility.sql` checks that installed apps still work. CI runs both, and every other database test, on each pull request. When the app or site starts using something new, add it to `app-compatibility.sql`.
 
 ## Naming
 
@@ -78,4 +78,4 @@ Functions raise a readable message, a standard `ERRCODE`, and a stable `HINT` su
 
 ## Types
 
-Run `supabase gen types typescript --local --schema public,graphql_public > types/database.ts` after a schema change. Don't edit the file by hand.
+Run `supabase gen types typescript --local --schema public,graphql_public > types/database.ts` after a schema change, or generate it from Dev once the migration is there. Don't edit the file by hand: CI compares it with the migrations (`supabase/scripts/check-types.sh`, which ignores formatting).

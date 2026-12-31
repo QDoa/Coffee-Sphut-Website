@@ -5,7 +5,7 @@ The portal isn't built yet and nothing on the site or app reads the new tables, 
 ## Order
 
 1. **Staging.** Resume the Dev project, bring its migration history in line, then apply the migrations.
-2. Run every file in `supabase/tests/` against a disposable database, never staging or production.
+2. Check that CI passes. It runs every file in `supabase/tests/` on a new database, rolls the v1 migrations back and applies them again. To do the same on your machine, run `supabase db reset`, then `supabase/scripts/test-database.sh`. Never run the tests on staging or production.
 3. Backfill staging: `DATABASE_URL=… supabase/scripts/partner-backfill.sh`, read the report, then add `--commit`.
 4. Smoke-test app 2.0.3 and the site against staging: map and search, café page, stamp, redeem, saved cafés, admin café edit.
 5. **Production**, early morning Lagos time: fix the migration history (see [schema-audit.md](schema-audit.md)), take a backup, apply, dry-run the backfill, commit it.

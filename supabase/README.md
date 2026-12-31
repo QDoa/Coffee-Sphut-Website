@@ -108,7 +108,8 @@ psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/app-compatibilit
 
 # Run everything
 
-With Docker running:
+CI (`.github/workflows/ci.yml`) runs this on every pull request. To do the same
+locally, with Docker running:
 
 ```sh
 supabase start
